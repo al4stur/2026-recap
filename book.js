@@ -1,0 +1,442 @@
+(() => {
+  "use strict";
+
+  const B = window.BOOK || {};
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const stage = $("stage");
+  const wrap = $("bookWrap");
+  const bookEl = $("book");
+  const prevBtn = $("prev");
+  const nextBtn = $("next");
+  const whereEl = $("where");
+  const hintEl = $("hint");
+  const contentsBtn = $("toContents");
+  const soundBtn = $("sound");
+  const lightbox = $("lightbox");
+  const lbImg = lightbox.querySelector("img");
+  const lbCap = lightbox.querySelector("figcaption");
+  const lbClose = lightbox.querySelector(".close");
+
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const canHover = matchMedia("(hover: hover)");
+  const DUR = () => (reduceMotion.matches ? 0 : 900);
+
+  const store = {
+    get(k) { try { return localStorage.getItem("book:" + k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem("book:" + k, v); } catch (e) { /* private mode */ } },
+  };
+
+  const esc = (s) =>
+    String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const paras = (s) =>
+    String(s || "").trim() === ""
+      ? ""
+      : esc(s).split(/\n\s*\n/).map((p) => `<p>${p.trim().replace(/\n/g, "<br>")}</p>`).join("");
+  const WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+  const hash = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+  const tilt = (s, i) => ((hash(String(s) + i) % 9) - 4) * 0.6;
+
+  document.title = B.title || "a book";
+
+  /* ---------- logical pages ---------- */
+
+  const userPages = Array.isArray(B.pages) ? B.pages : [];
+  const PER_TOC = 12;
+  const tocItems = [];
+  userPages.forEach((p, i) => {
+    const label = p.title || (p.type === "letter" ? "a letter" : "");
+    if (label) tocItems.push({ chapter: p.type === "chapter", label, src: i });
+  });
+  const tocPages = Math.max(1, Math.ceil(tocItems.length / PER_TOC));
+  const FIRST_USER = 1 + tocPages;
+
+  const inner = [{ kind: "dedication" }];
+  for (let c = 0; c < tocPages; c++) inner.push({ kind: "contents", items: tocItems.slice(c * PER_TOC, (c + 1) * PER_TOC), first: c === 0 });
+  userPages.forEach((p) => inner.push({ kind: ["chapter", "entry", "photo", "letter"].includes(p.type) ? p.type : "entry", data: p }));
+  inner.push({ kind: "end" });
+  let chapterCount = 0;
+  inner.forEach((p, j) => {
+    p.num = j + 1;
+    if (p.kind === "chapter") p.chapter = ++chapterCount;
+  });
+
+  const FIXED = { cover: { kind: "cover" }, back: { kind: "backcover" }, endpaper: { kind: "endpaper" }, blank: { kind: "blank" } };
+
+  const sparkle = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"/></svg>`;
+
+  function snap(ph, i) {
+    const o = typeof ph === "string" ? { src: ph } : ph || {};
+    const cap = o.caption || "";
+    return `<figure class="snap${cap ? "" : " no-cap"}" style="--tilt:${tilt(o.src, i)}deg">
+      <button type="button" class="snap-btn" data-src="${esc(o.src)}" data-cap="${esc(cap)}" aria-label="enlarge photo${cap ? ": " + esc(cap) : ""}">
+        <span class="frame"><img src="${esc(o.src)}" alt="${esc(o.alt || cap)}" loading="lazy" decoding="async" draggable="false"><span class="missing">add ${esc(o.src)}</span></span>
+      </button>
+      ${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}
+    </figure>`;
+  }
+
+  function render(p) {
+    const d = p.data || {};
+    const folio = p.num ? `<span class="folio">${p.num}</span>` : "";
+    switch (p.kind) {
+      case "cover":
+        return `<div class="pg">
+          <span class="foil-frame" aria-hidden="true"></span>
+          <h1 class="cover-title">${esc(B.title)}</h1>
+          ${B.subtitle ? `<p class="cover-sub">${esc(B.subtitle)}</p>` : ""}
+          ${B.year ? `<p class="cover-year">${esc(B.year)}</p>` : ""}
+        </div>`;
+      case "backcover":
+        return `<div class="pg"><span class="back-mark">${sparkle}</span></div>`;
+      case "endpaper":
+      case "blank":
+        return "";
+      case "dedication":
+        return `<div class="pg">
+          <p class="ded">${esc(B.dedication).replace(/\n/g, "<br>")}</p>
+          ${B.signature ? `<p class="ded-sign">${esc(B.signature)}</p>` : ""}
+        </div>`;
+      case "contents":
+        return `<div class="pg">
+          ${p.first ? "<h2>contents</h2>" : ""}
+          <ol>${p.items
+            .map(
+              (t) => `<li class="${t.chapter ? "toc-ch" : "toc-item"}"><button type="button" data-goto="${FIRST_USER + t.src}">
+                <span class="toc-label">${esc(t.label)}</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">${FIRST_USER + t.src + 1}</span>
+              </button></li>`
+            )
+            .join("")}</ol>
+          ${folio}
+        </div>`;
+      case "chapter":
+        return `<div class="pg">
+          <p class="ch-num">chapter ${WORDS[p.chapter - 1] || p.chapter}</p>
+          <h2>${esc(d.title)}</h2>
+          <span class="ch-rule" aria-hidden="true"></span>
+          ${d.note ? `<p class="ch-note">${esc(d.note)}</p>` : ""}
+          ${folio}
+        </div>`;
+      case "photo":
+        return `<div class="pg">
+          ${d.date ? `<p class="date">${esc(d.date)}</p>` : ""}
+          ${snap(d, 0)}
+          ${folio}
+        </div>`;
+      case "letter":
+        return `<div class="pg">
+          <div class="letter-text">${paras(d.text)}${d.sign ? `<p class="sign">${esc(d.sign)}</p>` : ""}</div>
+          ${folio}
+        </div>`;
+      case "end":
+        return `<div class="pg">
+          <p class="end-main">${esc(B.ending || "to be continued")}</p>
+          ${B.endNote ? `<p class="end-sub">${esc(B.endNote)}</p>` : ""}
+        </div>`;
+      default: {
+        const photos = (d.photos || []).slice(0, 3);
+        return `<div class="pg">
+          <header>
+            ${d.date ? `<p class="date">${esc(d.date)}</p>` : ""}
+            ${d.title ? `<h2>${esc(d.title)}</h2>` : ""}
+            ${d.place ? `<p class="place">${esc(d.place)}</p>` : ""}
+          </header>
+          ${photos.length ? `<div class="snaps n${photos.length}">${photos.map(snap).join("")}</div>` : ""}
+          <div class="body">${paras(d.text)}</div>
+          ${d.margin ? `<p class="margin">${esc(d.margin)}</p>` : ""}
+          ${folio}
+        </div>`;
+      }
+    }
+  }
+
+  /* ---------- layout ---------- */
+
+  let mode = null;
+  let leaves = [];
+  let frontIdx = [];
+  let backIdx = [];
+  let loc = [];
+  let current = 0;
+  let maxCur = 0;
+  let turnZ = 100;
+
+  function measure() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const spread = vw >= 760 && vw / vh > 0.95;
+    const R = 1.42;
+    const availW = vw - (spread ? 96 : 32);
+    const availH = vh - (spread ? 150 : 140);
+    let pw = spread ? Math.min(availW / 2, availH / R, 520) : Math.min(availW, availH / R, 480);
+    pw = Math.max(220, Math.floor(pw));
+    root.style.setProperty("--pw", pw + "px");
+    root.style.setProperty("--ph", Math.round(pw * R) + "px");
+    return spread ? "spread" : "single";
+  }
+
+  function build() {
+    let pairs;
+    if (mode === "spread") {
+      const seq = [FIXED.cover, FIXED.endpaper, ...inner];
+      if (seq.length % 2) seq.push(FIXED.blank);
+      seq.push(FIXED.endpaper, FIXED.back);
+      pairs = [];
+      for (let i = 0; i < seq.length; i += 2) pairs.push([seq[i], seq[i + 1]]);
+      loc = inner.map((p) => { const k = seq.indexOf(p); return k % 2 === 0 ? k / 2 : (k + 1) / 2; });
+      maxCur = pairs.length;
+    } else {
+      pairs = [FIXED.cover, ...inner].map((p) => [p, FIXED.blank]);
+      loc = inner.map((p, j) => j + 1);
+      maxCur = pairs.length - 1;
+    }
+    frontIdx = pairs.map(([f]) => inner.indexOf(f));
+    backIdx = pairs.map(([, b]) => inner.indexOf(b));
+    bookEl.innerHTML = pairs
+      .map(([f, b]) => `<div class="leaf"><div class="face front ${f.kind}">${render(f)}</div><div class="face back ${b.kind}">${render(b)}</div></div>`)
+      .join("");
+    leaves = Array.from(bookEl.children);
+    wrap.classList.toggle("spread", mode === "spread");
+    wrap.classList.toggle("single", mode === "single");
+    markOverflow();
+  }
+
+  function markOverflow() {
+    bookEl.querySelectorAll(".body, .letter-text").forEach((el) => {
+      el.classList.toggle("overflows", el.scrollHeight > el.clientHeight + 2);
+    });
+  }
+
+  const zOf = (i) => (leaves[i].classList.contains("flipped") ? i + 1 : leaves.length - i);
+
+  function visible() {
+    if (mode === "spread") return [current > 0 ? backIdx[current - 1] : -1, current < leaves.length ? frontIdx[current] : -1];
+    return [frontIdx[current]];
+  }
+
+  /* ---------- turning ---------- */
+
+  function turn(i) {
+    const L = leaves[i];
+    if (!L) return;
+    const shouldFlip = i < current;
+    if (L.classList.contains("flipped") === shouldFlip) return;
+    L.style.zIndex = String(++turnZ);
+    L.classList.add("turning");
+    L.classList.toggle("flipped", shouldFlip);
+    rustle();
+    clearTimeout(L._t);
+    L._t = setTimeout(() => {
+      L.classList.remove("turning");
+      L.style.zIndex = String(zOf(i));
+    }, DUR() + 60);
+  }
+
+  function go(target, instant) {
+    target = Math.max(0, Math.min(maxCur, target));
+    if (target === current && !instant) return;
+    if (instant) {
+      current = target;
+      wrap.classList.add("no-anim");
+      leaves.forEach((L, i) => {
+        clearTimeout(L._t);
+        L.classList.remove("turning");
+        L.classList.toggle("flipped", i < current);
+        L.style.zIndex = String(zOf(i));
+      });
+      void wrap.offsetWidth;
+      requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.remove("no-anim")));
+    } else {
+      const forward = target > current;
+      const order = [];
+      if (forward) for (let i = current; i < target; i++) order.push(i);
+      else for (let i = current - 1; i >= target; i--) order.push(i);
+      current = target;
+      const gap = order.length > 1 && DUR() ? Math.min(110, 800 / order.length) : 0;
+      order.forEach((i, k) => (gap ? setTimeout(() => turn(i), k * gap) : turn(i)));
+    }
+    update();
+  }
+
+  function update() {
+    const spread = mode === "spread";
+    wrap.classList.toggle("closed-front", spread && current === 0);
+    wrap.classList.toggle("closed-back", spread && current === leaves.length);
+    wrap.classList.toggle("has-left", spread && current > 0);
+    wrap.classList.toggle("has-right", current < leaves.length);
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current >= maxCur;
+    whereEl.textContent = label();
+    leaves.forEach((L, i) => {
+      const vis = spread ? i === current || i === current - 1 : i === current;
+      L.inert = !vis;
+      L.setAttribute("aria-hidden", String(!vis));
+    });
+    const v = visible().filter((i) => i >= 0);
+    if (current > 0 && v.length) store.set("page", String(v[v.length - 1]));
+    showHint();
+  }
+
+  function label() {
+    if (current === 0) return "cover";
+    if (mode === "spread" && current === leaves.length) return "back cover";
+    const nums = visible().filter((i) => i >= 0).map((i) => i + 1);
+    const total = inner.length;
+    if (!nums.length) return "the end";
+    return nums.length === 2 ? `pages ${nums[0]}–${nums[1]} of ${total}` : `page ${nums[0]} of ${total}`;
+  }
+
+  function showHint() {
+    if (current !== 0) { hintEl.classList.add("gone"); return; }
+    hintEl.classList.remove("gone");
+    const open = canHover.matches ? "click the cover to open" : "tap the cover to open";
+    const saved = parseInt(store.get("page"), 10);
+    if (saved > 1 && saved < inner.length - 1) {
+      hintEl.innerHTML = `${open}, or <button type="button" class="text-btn inline" data-resume="${saved}">pick up on page ${saved + 1}</button>`;
+    } else {
+      hintEl.textContent = open;
+    }
+  }
+
+  /* ---------- sound ---------- */
+
+  let soundOn = store.get("sound") !== "off";
+  let audio = null;
+  let lastSound = 0;
+  function syncSound() {
+    soundBtn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/>${
+      soundOn ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.6 7.6 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'
+    }</svg>`;
+    soundBtn.setAttribute("aria-label", "page sounds");
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    soundBtn.title = soundOn ? "page sounds on" : "page sounds off";
+  }
+  function rustle() {
+    if (!soundOn || !DUR()) return;
+    const now = performance.now();
+    if (now - lastSound < 80) return;
+    lastSound = now;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const len = 0.32;
+      const buf = audio.createBuffer(1, Math.floor(audio.sampleRate * len), audio.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / data.length;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.2) * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, t * 2.2)));
+      }
+      const src = audio.createBufferSource();
+      src.buffer = buf;
+      const f = audio.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = 1500 + Math.random() * 1200;
+      f.Q.value = 0.6;
+      const g = audio.createGain();
+      g.gain.value = 0.16;
+      src.connect(f).connect(g).connect(audio.destination);
+      src.start();
+    } catch (e) { /* no audio, no problem */ }
+  }
+
+  /* ---------- lightbox ---------- */
+
+  let lastFocus = null;
+  function openLightbox(btn) {
+    if (btn.closest(".snap").classList.contains("is-missing")) return;
+    lastFocus = btn;
+    lbImg.src = btn.dataset.src;
+    lbImg.alt = (btn.querySelector("img") || {}).alt || "";
+    lbCap.textContent = btn.dataset.cap || "";
+    lbCap.hidden = !btn.dataset.cap;
+    lightbox.hidden = false;
+    lbClose.focus();
+  }
+  function closeLightbox() {
+    lightbox.hidden = true;
+    lbImg.removeAttribute("src");
+    if (lastFocus) lastFocus.focus();
+  }
+
+  /* ---------- events ---------- */
+
+  document.addEventListener("error", (e) => {
+    if (e.target.tagName === "IMG" && e.target.closest(".snap")) e.target.closest(".snap").classList.add("is-missing");
+  }, true);
+
+  let suppressClick = false;
+  bookEl.addEventListener("click", (e) => {
+    if (suppressClick) return;
+    const goto = e.target.closest("[data-goto]");
+    if (goto) { go(loc[+goto.dataset.goto]); return; }
+    const sb = e.target.closest(".snap-btn");
+    if (sb) { openLightbox(sb); return; }
+    if (String(window.getSelection ? window.getSelection() : "").length) return;
+    const L = e.target.closest(".leaf");
+    if (!L) return;
+    if (mode === "spread") {
+      go(L.classList.contains("flipped") ? current - 1 : current + 1);
+    } else {
+      const r = bookEl.getBoundingClientRect();
+      go(e.clientX - r.left < r.width * 0.28 && current > 0 ? current - 1 : current + 1);
+    }
+  });
+
+  let sx = 0, sy = 0, tracking = false;
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    tracking = true; sx = e.clientX; sy = e.clientY;
+  });
+  stage.addEventListener("pointerup", (e) => {
+    if (!tracking) return;
+    tracking = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      suppressClick = true;
+      setTimeout(() => (suppressClick = false), 350);
+      go(dx < 0 ? current + 1 : current - 1);
+    }
+  });
+  stage.addEventListener("pointercancel", () => (tracking = false));
+
+  prevBtn.addEventListener("click", () => go(current - 1));
+  nextBtn.addEventListener("click", () => go(current + 1));
+  contentsBtn.addEventListener("click", () => go(loc[1]));
+  soundBtn.addEventListener("click", () => { soundOn = !soundOn; store.set("sound", soundOn ? "on" : "off"); syncSound(); });
+  hintEl.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-resume]");
+    if (b) go(loc[+b.dataset.resume]);
+  });
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox || e.target.closest(".close")) closeLightbox(); });
+
+  window.addEventListener("keydown", (e) => {
+    if (!lightbox.hidden) { if (e.key === "Escape") closeLightbox(); return; }
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": go(current + 1); break;
+      case "ArrowLeft": case "PageUp": go(current - 1); break;
+      case "Home": go(0); break;
+      case "End": go(maxCur); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+
+  let rz = 0;
+  function relayout() {
+    const m = measure();
+    if (m !== mode) {
+      const v = mode ? visible().filter((i) => i >= 0)[0] : undefined;
+      const atCover = current === 0;
+      mode = m;
+      build();
+      go(atCover || v === undefined ? 0 : loc[v], true);
+    } else {
+      markOverflow();
+    }
+  }
+  window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(relayout); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(markOverflow);
+
+  syncSound();
+  relayout();
+})();
