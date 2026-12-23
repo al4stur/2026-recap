@@ -1,6 +1,6 @@
 # things we did
 
-a flip-through book for jeniffer. plain html, css and js, no build step.
+a flip-through book. plain html, css and js, no build step.
 
 ## files
 
