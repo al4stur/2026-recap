@@ -72,9 +72,19 @@
     if ((page.kind !== "entry" && page.kind !== "letter") || !String(d.text || "").trim() || fits(page)) return [page];
     // before spilling onto another page, try making the photos a bit smaller so the entry fits on one
     if (page.kind === "entry" && (d.photos || []).length) {
-      for (const ps of [0.88, 0.76, 0.66, 0.58]) {
+      for (const ps of [0.9, 0.8]) {
         const smaller = { ...page, data: { ...d, photoScale: ps } };
         if (fits(smaller)) return [smaller];
+      }
+      // still too long: keep the first photo with the writing and move the rest to the next page, big
+      if (d.photos.length > 1) {
+        for (const ps of [1, 0.9]) {
+          const one = { ...page, data: { ...d, photos: d.photos.slice(0, 1), photoScale: ps, margin: "", footSticker: false } };
+          if (fits(one)) {
+            const rest = { kind: "entry", cont: true, data: { type: d.type, photos: d.photos.slice(1), bigPhotos: true, text: "", margin: d.margin, stickers: stickerList(d).filter((s) => s.spot !== "photo"), footSticker: true } };
+            return [one, rest];
+          }
+        }
       }
       // still too long: give the writing its own page and the photos the next one,
       // instead of leaving a couple of lines alone on a mostly empty page
@@ -195,7 +205,7 @@
     // a photo's real shape (ratio) is used when it's alone on a page or in an entry,
     // sized so tall photos don't take over the page
     const r = ctx ? parseRatio(o.ratio) : 0;
-    const width = r ? (ctx === "page" ? Math.min(84, 105 * r) : Math.min(80, 70 * r)) : 0;
+    const width = r ? (ctx === "page" ? Math.min(84, 105 * r) : ctx === "collage" ? 100 : Math.min(80, 70 * r)) : 0;
     const sized = r ? ` sized" style="--tilt:${tilt(src, i)}deg;--w:${width.toFixed(1)}%` : `" style="--tilt:${tilt(src, i)}deg`;
     return `<figure class="snap${cap ? "" : " no-cap"}${vid ? " is-video" : ""}${src ? "" : " is-missing"}${sized}">
       <button type="button" class="snap-btn" data-src="${esc(src)}" data-cap="${esc(cap)}"${vid ? ' data-video="1"' : ""} aria-label="${label}">
@@ -204,6 +214,46 @@
       ${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}
       ${extra || (ctx === "page" ? stk(stickerList(o)[0], "corner") : "")}
     </figure>`;
+  }
+
+  // overlapping polaroids. each one is pushed a little lower than the one before and on the
+  // other side, and the higher ones sit on top, so every caption stays readable.
+  //   mode "float": beside the writing, which wraps around it      mode "page": on its own page
+  function collage(list, opts) {
+    const items = list.map((ph) => (typeof ph === "string" ? { src: ph } : ph || {}));
+    const n = items.length;
+    const ratios = items.map((o) => parseRatio(o.ratio) || 0.75);
+    const page = opts.mode === "page";
+    let boxW;
+    if (page) boxW = n === 1 ? Math.min(84, 105 * ratios[0]) : 100;
+    else boxW = (n === 1 ? (ratios[0] < 0.65 ? 48 : ratios[0] < 0.85 ? 56 : 64) : 64) * (opts.ps || 1);
+    const capU = 2.2 / (22.6 * boxW / 100); // caption height, in widths of the box
+    const stepK = page ? 0.34 : 0.3;
+    const layout = (w) => {
+      let top = 0, bottom = 0;
+      const pos = ratios.map((r, k) => {
+        const h = (w / 100) / r + capU;
+        const p = { top, h };
+        bottom = Math.max(bottom, top + h);
+        top += stepK * ((w / 100) / r) + 0.05;
+        return p;
+      });
+      return { pos, total: bottom };
+    };
+    let itemW = n === 1 ? 100 : n === 2 ? (page ? 66 : 76) : page ? 58 : 66;
+    if (page && n > 1) {
+      const maxH = 1.38; // what fits on a page, in widths of the box
+      while (layout(itemW).total > maxH && itemW > 30) itemW -= 2;
+    }
+    const { pos } = layout(itemW);
+    const startRight = opts.side !== "left";
+    const cells = items.map((o, k) => {
+      const right = (k % 2 === 0) === startRight;
+      const left = n === 1 ? 0 : right ? 100 - itemW : 0;
+      const shape = { ...o, ratio: ratios[k] };
+      return `<div class="ci" style="width:${itemW}%;margin-left:${left.toFixed(1)}%;margin-top:${(pos[k].top * 100).toFixed(1)}%;z-index:${n - k}">${snap(shape, k, "collage", k === 0 ? opts.extra : "")}</div>`;
+    });
+    return `<div class="collage n${n} ${page ? "page" : "float " + (startRight ? "right" : "left")}" style="width:${boxW.toFixed(1)}%">${cells.join("")}</div>`;
   }
 
   function render(p) {
@@ -259,7 +309,7 @@
       case "photo":
         return `<div class="pg">
           ${d.date ? `<p class="date">${esc(d.date)}</p>` : ""}
-          ${snap(d, 0, "page")}
+          ${Array.isArray(d.items) && d.items.length ? collage(d.items, { mode: "page", side: hash(d.items.map((x) => x.src || x).join()) % 2 ? "left" : "right", extra: stk(stickerList(d)[0], "corner") }) : snap(d, 0, "page")}
           ${folio}
         </div>`;
       case "letter":
@@ -273,7 +323,7 @@
           ${B.endNote ? `<p class="end-sub">${esc(B.endNote)}</p>` : ""}
         </div>`;
       default: {
-        const photos = (d.photos || []).slice(0, 3);
+        const photos = (d.photos || []).slice(0, 4);
         const st = stickerList(d);
         const at = (spot) => st.find((s) => s.spot === spot);
         const bottomOk = d.footSticker !== false;
@@ -282,6 +332,7 @@
         const bottomItem = at("bottom") || (!photos.length && at("photo")) || null;
         const footStk = bottomOk ? stk(bottomItem, "foot") : "";
         const ps = d.photoScale || 1;
+        const side = hash(String(d.title || d.date || "")) % 2 ? "left" : "right";
         // margin notes land in a different spot on each page, right after the writing
         const nh = hash(String(d.margin || "") + String(d.title || d.text || "").slice(0, 20));
         const footStyle = `--nr:${(nh % 11) - 6}deg;--nt:${(0.5 + (nh % 5) * 0.15).toFixed(2)}em`;
@@ -292,8 +343,8 @@
             ${d.title ? `<h2>${esc(d.title)}</h2>` : ""}
             ${d.place ? `<p class="place">${esc(d.place)}</p>` : ""}
           </header>
-          ${photos.length ? `<div class="snaps n${photos.length}${d.bigPhotos ? " big" : ""}" style="--ps:${ps}">${photos.map((ph, k) => snap(ph, k, photos.length === 1 ? (d.bigPhotos ? "page" : "single") : "", k === 0 ? stk(photoItem, "corner") : "")).join("")}</div>` : ""}
-          <div class="body">${paras(d.text)}</div>
+          ${photos.length && d.bigPhotos ? collage(photos, { mode: "page", side: side, extra: stk(photoItem, "corner") }) : ""}
+          <div class="body">${photos.length && !d.bigPhotos ? collage(photos, { mode: "float", side: side, ps: ps, extra: stk(photoItem, "corner") }) : ""}${paras(d.text)}</div>
           ${footStk || d.margin ? `<div class="foot v${nh % 3}" style="${footStyle}">${footStk}${d.margin ? `<p class="margin">${esc(d.margin)}</p>` : ""}</div>` : ""}
           ${folio}
         </div>`;

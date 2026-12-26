@@ -8,13 +8,14 @@
   section  { type: "section", title, note }          a month inside that season
   entry    { type: "entry", date, title, place, photos: [...], text, margin }
   photo    { type: "photo", src, caption, alt, date, title }
+           or several stacked on one page: { type: "photo", items: [ {src, caption, ratio}, ... ] }
   video    { type: "video", src, caption, poster, date, title }
   letter   { type: "letter", title, text, sign }
 
   photos can be a plain path ("photos/beach.jpg") or { src, caption, alt, ratio }.
   ratio is the photo's shape, like "3/4" for a tall photo. shrink-media.py prints it for you.
   without it, photos are cropped to fit the frame.
-  an entry shows up to 3 photos. put the files in the photos/ folder.
+  an entry shows up to 4 photos or videos, stacked like a pile of polaroids with the writing wrapped around them. put the files in the photos/ folder.
 
   videos go anywhere a photo can: just use an .mp4 file ("photos/clip.mp4").
   on the page they play silently on a loop; tapping one opens it with sound.
@@ -85,7 +86,7 @@ It's crazy to me that this is where it all started. It was just a normal night, 
       date: "july 4",
       title: "day 2 of all of us",
       place: "f1 arcade → fireworks → ktv",
-      photos: [{ src: "photos/f1-arcade.jpg", ratio: 0.833, caption: "team jeniffer vs team al4stur" }],
+      photos: [{ src: "photos/f1-arcade.jpg", ratio: 0.833, caption: "team jeniffer vs team al4stur" }, { src: "photos/ktv.mp4", poster: "photos/ktv-poster.jpg", ratio: "9/16", caption: "ktv till 1am" }],
       text: `I wasn't even supposed to come that day, that's the thing. We went to F1 Arcade and then just dilly dallied the whole day. We watched the fireworks and somehow ended up at KTV till 1am.
 
 And at some point you just took my Gentle Monster glasses and walked off with them like they were yours. I was like OH SHIIII lol.
@@ -95,20 +96,11 @@ Looking back, I feel like this was the first time I really saw you just being yo
     },
 
     {
-      type: "video",
-      src: "photos/ktv.mp4",
-      poster: "photos/ktv-poster.jpg",
-      ratio: "9/16",
-      caption: "ktv till 1am",
-     
-    },
-
-    {
       type: "entry",
       date: "july 5",
       title: "meeting the fam",
       place: "lolitas",
-      photos: [{ src: "photos/2026-07-05_pool.jpg", ratio: "3/4", caption: "pool with us!" }],
+      photos: [{ src: "photos/2026-07-05_pool.jpg", ratio: "3/4", caption: "pool with us!" }, { src: "photos/2026-07-05_first-oyster.mp4", poster: "photos/2026-07-05_first-oyster-poster.jpg", ratio: "9/16", caption: "my first oyster ever" }],
       text: `We met the fam, Win's long-time friend group. Obviously at first I was like who are these people lol. I didn't really know anyone or where I fit in.
 
 When we had dinner and drinks with them, I'm really glad you were there, cause you were the only person I knew there (besides Win duh). And yes, I ate my first oyster ever that day lol.
@@ -119,19 +111,11 @@ Lolitas was kinda mid ngl, but I'd go again just to try more things.`,
     },
 
     {
-      type: "video",
-      src: "photos/2026-07-05_first-oyster.mp4",
-      poster: "photos/2026-07-05_first-oyster-poster.jpg",
-      ratio: "9/16",
-      caption: "my first oyster ever",
-    },
-
-    {
       type: "entry",
       date: "july 6",
       title: "the last day",
       place: "yume → flight club",
-      photos: [{ src: "photos/2026-07-06_snapdragon.jpg", ratio: "9/16", caption: "the snapdragon" }],
+      photos: [{ src: "photos/2026-07-06_snapdragon.jpg", ratio: "9/16", caption: "the snapdragon" }, { src: "photos/2026-07-06_flight-club-darts.jpg", ratio: "9/16", caption: "flight club" }],
       text: `Awww the last day :[ I was working when you randomly texted me asking if I wanted to get dinner with you guys, and obviously I said yes.
 
 We devoured Yume, your first time having it, and then just dilly dallied again. Then Flight Club, and that snapdragon drink was soo good (even though I was only 19... ermmm).
@@ -140,18 +124,11 @@ It was supposed to be a last hangout before Win left, but I feel like it was mor
     },
 
     {
-      type: "photo",
-      src: "photos/2026-07-06_flight-club-darts.jpg",
-      ratio: "9/16",
-      caption: "flight club",
-    },
-
-    {
       type: "entry",
       date: "july 9",
       title: "jonas day",
       place: "kajiken + a movie",
-      photos: [{ src: "photos/2026-07-09_movie.jpg", caption: "movie night" }, { src: "photos/2026-07-09_jonas.jpg", caption: "jonas (miss him)" }],
+      photos: [{ src: "photos/2026-07-09_movie.jpg", ratio: "3/4", caption: "movie night" }, { src: "photos/2026-07-09_jonas.jpg", ratio: "3/4", caption: "jonas (miss him)" }],
       text: `Kinda surprising that you invited me to dinner and a movie with Jonas (lowkey I miss him). I know my food put-ons haven't been the best. I DID NOT know Kajiken was a chain, I swear. But it ended up being decently okay.
 
 I feel like this was the start of our friendship in a way. Nothing crazy happened, it was just easy being around you.
@@ -247,27 +224,12 @@ It's been cool watching you get more into EDM since then. But maybe it was a bad
     },
 
     {
-      type: "video",
-      src: "photos/2026-08-01_levity-first-rave.mp4",
-      poster: "photos/2026-08-01_levity-first-rave-poster.jpg",
-      ratio: "9/16",
-      caption: "ur first rave",
-    },
-
-    {
-      type: "video",
-      src: "photos/2026-08-01_levity-dancing.mp4",
-      poster: "photos/2026-08-01_levity-dancing-poster.jpg",
-      ratio: "9/16",
-      caption: "you were all in",
-    },
-
-    {
-      type: "video",
-      src: "photos/2026-08-01_levity-lasers.mp4",
-      poster: "photos/2026-08-01_levity-lasers-poster.jpg",
-      ratio: "9/16",
-      caption: "the lasers tho",
+      type: "photo",
+      items: [
+        { src: "photos/2026-08-01_levity-first-rave.mp4", poster: "photos/2026-08-01_levity-first-rave-poster.jpg", ratio: "9/16", caption: "ur first rave" },
+        { src: "photos/2026-08-01_levity-dancing.mp4", poster: "photos/2026-08-01_levity-dancing-poster.jpg", ratio: "9/16", caption: "you were all in" },
+        { src: "photos/2026-08-01_levity-lasers.mp4", poster: "photos/2026-08-01_levity-lasers-poster.jpg", ratio: "9/16", caption: "the lasers tho" },
+      ],
     },
 
     {
@@ -293,7 +255,7 @@ Nothing crazy happened in those weeks, but I liked them a lot. It was just us lo
       date: "august 19",
       title: "fuck your monk mode",
       place: "jinjee",
-      photos: [{ src: "photos/2026-08-19_jinjee-grill.jpg", caption: "jinjee!!" }, { src: "photos/2026-08-19_jinjee-board.jpg", caption: "you needed it" }],
+      photos: [{ src: "photos/2026-08-19_jinjee-grill.jpg", ratio: "9/16", caption: "jinjee!!" }, { src: "photos/2026-08-19_jinjee-board.jpg", ratio: "9/16", caption: "you needed it" }],
       text: `You said you were going on monk mode, and I said no lol. So we got Jinjee because you needed it. If you ever go on monk mode again, include me.
 
 I like taking care of people, that's just how I am. But with you it's different in a way. I don't even have to think about it. I just want to take care of you.`,
@@ -333,16 +295,10 @@ I know you miss it a lot. But there's always gonna be a next time. Maybe EDC Orl
 
     {
       type: "photo",
-      src: "photos/2026-09_north-coast-photobooth.jpg",
-      ratio: "9/16",
-      caption: "coasties at home",
-    },
-
-    {
-      type: "photo",
-      src: "photos/2026-09_north-coast-pizza.jpg",
-      ratio: "3/4",
-      caption: "deep dish in chicago",
+      items: [
+        { src: "photos/2026-09_north-coast-photobooth.jpg", ratio: "9/16", caption: "coasties at home" },
+        { src: "photos/2026-09_north-coast-pizza.jpg", ratio: "3/4", caption: "deep dish in chicago" },
+      ],
     },
 
     {
@@ -363,21 +319,13 @@ like this.]`,
       type: "entry",
       date: "the rest of september",
       title: "copycat",
-      photos: [{ src: "photos/2026-09-19_birthday-dinner.jpg", ratio: "3/4", caption: "birthday dinner :]" }],
+      photos: [{ src: "photos/2026-09-19_birthday-dinner.jpg", ratio: "3/4", caption: "birthday dinner :]" }, { src: "photos/2026-09-25_night-out.mp4", poster: "photos/2026-09-25_night-out-poster.jpg", ratio: "9/16", caption: "getting lit (jk)" }],
       text: `You got the same Gentle Monsters as me, CAUSE YOU WANNA BE ME SO BAD lol.
 
 We were drinking every weekend cause we were getting lit. Jk, it was really just us hanging out and dilly dallying here and there.
 
 Nothing big happened these weeks, but I feel like these are the days that matter the most in a way. We didn't need a reason to see each other anymore.`,
       margin: "copycat",
-    },
-
-    {
-      type: "video",
-      src: "photos/2026-09-25_night-out.mp4",
-      poster: "photos/2026-09-25_night-out-poster.jpg",
-      ratio: "9/16",
-      caption: "getting lit (jk)",
     },
 
     {

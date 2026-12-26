@@ -474,6 +474,18 @@ button { font: inherit; color: inherit; }
 /* a page that only holds the end of an entry: keep the writing in the middle, not stranded at the top */
 .entry .pg.cont { justify-content: center; padding-bottom: 3.6em; }
 
+/* collages: polaroids stacked on each other */
+.collage { display: grid; align-items: start; }
+.collage > .ci { grid-area: 1 / 1; position: relative; }
+.collage .snap, .collage .snap.sized { width: 100%; }
+.collage .snap { padding: 0.36em 0.36em 0.15em; }
+.collage .snap.no-cap { padding-bottom: 0.9em; }
+.collage.float.right { float: right; margin: 0.35em -0.3em 0.7em 1em; }
+.collage.float.left { float: left; margin: 0.35em 1em 0.7em -0.3em; }
+.collage.page { margin: 0 auto; }
+.entry .body::after { content: ""; display: block; clear: both; }
+.collage .snap figcaption { font-size: 1.12em; }
+
 /* full-page photo */
 .photo .pg { align-items: center; justify-content: center; }
 .photo .date { align-self: flex-start; margin-bottom: 0.6em; }
