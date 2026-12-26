@@ -131,7 +131,14 @@
   const isVideo = (s) => /\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(s || "");
   const playBadge = `<span class="play-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span>`;
 
-  function snap(ph, i) {
+  // "3/4", "9/16" or 0.75 -> width ÷ height
+  const parseRatio = (r) => {
+    if (typeof r === "number") return r > 0 ? r : 0;
+    const m = String(r || "").match(/^\s*([\d.]+)\s*[/:x]\s*([\d.]+)\s*$/);
+    return m && +m[2] ? +m[1] / +m[2] : 0;
+  };
+
+  function snap(ph, i, ctx) {
     const o = typeof ph === "string" ? { src: ph } : ph || {};
     const src = o.video || o.src;
     const vid = Boolean(o.video) || isVideo(src);
@@ -140,9 +147,14 @@
     const media = vid
       ? `<video src="${esc(src)}"${o.poster ? ` poster="${esc(o.poster)}"` : ""} muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true"></video>${playBadge}`
       : `<img src="${esc(src)}" alt="${esc(o.alt || cap)}" loading="lazy" decoding="async" draggable="false">`;
-    return `<figure class="snap${cap ? "" : " no-cap"}${vid ? " is-video" : ""}${src ? "" : " is-missing"}" style="--tilt:${tilt(src, i)}deg">
+    // a photo's real shape (ratio) is used when it's alone on a page or in an entry,
+    // sized so tall photos don't take over the page
+    const r = ctx ? parseRatio(o.ratio) : 0;
+    const width = r ? (ctx === "page" ? Math.min(84, 105 * r) : Math.min(80, 70 * r)) : 0;
+    const sized = r ? ` sized" style="--tilt:${tilt(src, i)}deg;--w:${width.toFixed(1)}%` : `" style="--tilt:${tilt(src, i)}deg`;
+    return `<figure class="snap${cap ? "" : " no-cap"}${vid ? " is-video" : ""}${src ? "" : " is-missing"}${sized}">
       <button type="button" class="snap-btn" data-src="${esc(src)}" data-cap="${esc(cap)}"${vid ? ' data-video="1"' : ""} aria-label="${label}">
-        <span class="frame">${media}<span class="missing">${src ? "add " + esc(src) : "no file yet"}</span></span>
+        <span class="frame"${r ? ` style="aspect-ratio:${r.toFixed(4)}"` : ""}>${media}<span class="missing">${src ? "add " + esc(src) : "no file yet"}</span></span>
       </button>
       ${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}
     </figure>`;
@@ -200,7 +212,7 @@
       case "photo":
         return `<div class="pg">
           ${d.date ? `<p class="date">${esc(d.date)}</p>` : ""}
-          ${snap(d, 0)}
+          ${snap(d, 0, "page")}
           ${folio}
         </div>`;
       case "letter":
@@ -221,7 +233,7 @@
             ${d.title ? `<h2>${esc(d.title)}</h2>` : ""}
             ${d.place ? `<p class="place">${esc(d.place)}</p>` : ""}
           </header>
-          ${photos.length ? `<div class="snaps n${photos.length}">${photos.map(snap).join("")}</div>` : ""}
+          ${photos.length ? `<div class="snaps n${photos.length}">${photos.map((ph, k) => snap(ph, k, photos.length === 1 ? "single" : "")).join("")}</div>` : ""}
           <div class="body">${paras(d.text)}</div>
           ${d.margin ? `<p class="margin">${esc(d.margin)}</p>` : ""}
           ${folio}

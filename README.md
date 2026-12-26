@@ -20,22 +20,22 @@ photos: resize to about 1600px on the long side and save as `.jpg` or `.webp` so
 
 use `.mp4` files anywhere a photo goes. on the page a clip plays silently on a loop, and tapping it opens it full size with sound.
 
-### shrinking big clips
+### shrinking photos and clips
 
-phone videos (especially 4k) are far too big to put online as-is. `shrink-videos.py` fixes them in one go:
+phone photos and videos (especially 4k) are far too big to put online as-is. `shrink-media.py` fixes them in one go:
 
-1. install ffmpeg once. mac: `brew install ffmpeg`. windows: `winget install ffmpeg`.
-2. make a folder called `raw-videos` next to the script and put your original clips in it.
-3. run `python3 shrink-videos.py` (on windows: `python shrink-videos.py`).
+1. install ffmpeg once. mac: `brew install ffmpeg`. windows: `winget install ffmpeg`. for iphone `.heic` photos also run `pip3 install pillow pillow-heif`.
+2. make a folder called `raw` next to the script and put your original photos and clips in it.
+3. run `python3 shrink-media.py` (on windows: `python shrink-media.py`).
 
 the small versions land in `photos/`, each with a still frame, and the script prints the lines to paste into `content.js`. it scales to 1080p, caps at 30 fps, fixes iphone hdr colors, converts `.mov` to `.mp4`, and strips the gps location the phone saved in the file.
 
 options:
 - `--size 720` makes smaller files if something is still over ~25 mb
-- `python3 shrink-videos.py raw-videos/IMG_4821.MOV --start 3 --length 8` keeps 8 seconds starting at 0:03
+- `python3 shrink-media.py raw/IMG_4821.MOV --start 3 --length 8` keeps 8 seconds starting at 0:03
 - `--mute` drops the audio
 
-`raw-videos/` is in `.gitignore`, so the originals never get uploaded. github rejects any file over 100 mb, so this matters.
+`raw/` is in `.gitignore`, so the originals never get uploaded. github rejects any file over 100 mb, so this matters.
 
 ## preview
 

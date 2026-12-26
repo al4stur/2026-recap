@@ -11,7 +11,9 @@
   video    { type: "video", src, caption, poster, date, title }
   letter   { type: "letter", title, text, sign }
 
-  photos can be a plain path ("photos/beach.jpg") or { src, caption, alt }.
+  photos can be a plain path ("photos/beach.jpg") or { src, caption, alt, ratio }.
+  ratio is the photo's shape, like "3/4" for a tall photo. shrink-media.py prints it for you.
+  without it, photos are cropped to fit the frame.
   an entry shows up to 3 photos. put the files in the photos/ folder.
 
   videos go anywhere a photo can: just use an .mp4 file ("photos/clip.mp4").
@@ -55,7 +57,7 @@ also writing this was legit a trip down memory lane. just the progression of us 
       date: "july 3",
       title: "the first time",
       place: "yvonne's",
-      photos: [],
+      photos: [{ src: "photos/yvonnes.jpg", ratio: "3/4", caption: "the drink had a pineapple on it" }],
       text: `win invited me to yvonne's and that's where i met you for the first time. we drank, i exemplified my ex-26 inch waist lolol, and that was kinda it.
 
 crazy to think the whole book starts with a random night that neither of us thought anything of.`,
@@ -67,11 +69,19 @@ crazy to think the whole book starts with a random night that neither of us thou
       date: "july 4",
       title: "day 2 of all of us",
       place: "f1 arcade → fireworks → ktv",
-      photos: [],
+      photos: [{ src: "photos/f1-arcade.jpg", ratio: 0.833, caption: "team jeniffer vs team al4stur" }],
       text: `the thing is i wasn't even supposed to come. we went to f1 arcade and then just dilly dallied the whole day, watched the fireworks, and somehow ended up at ktv till 1am.
 
 and you just walked off with my GENTLE MONSTER GLASSES like they were yours. i was like o shittttt LOLL. should've known right then you were gonna be trouble.`,
       margin: "they were my glasses btw",
+    },
+
+    {
+      type: "video",
+      src: "photos/ktv.mp4",
+      poster: "photos/ktv-poster.jpg",
+      ratio: "9/16",
+      caption: "ktv till 1am",
     },
 
     {

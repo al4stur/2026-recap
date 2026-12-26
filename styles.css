@@ -437,6 +437,7 @@ button { font: inherit; color: inherit; }
 .snaps.n2 .snap + .snap { margin-top: 0.6em; }
 .snaps.n3 .snap { width: 31%; }
 .snaps.n3 .frame { aspect-ratio: 3 / 4; }
+.snaps.n1 .snap.sized, .photo .snap.sized { width: var(--w); }
 
 /* full-page photo */
 .photo .pg { align-items: center; justify-content: center; }
