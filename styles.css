@@ -23,17 +23,7 @@
   --ease: cubic-bezier(0.32, 0.08, 0.24, 1);
   color-scheme: dark;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --night: #c9c4de;
-    --night-2: #e6e3f0;
-    --glow: rgba(255, 244, 222, 0.75);
-    --ui: #27244d;
-    --ui-dim: #5c5884;
-    color-scheme: light;
-  }
-}
-:root[data-theme="dark"] { color-scheme: dark; }
+/* always the night scene, whatever the device's light/dark setting */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -264,6 +254,20 @@ button { font: inherit; color: inherit; }
 .back-mark { width: 1.6em; height: 1.6em; opacity: 0.8; display: block; }
 .back-mark svg { width: 100%; height: 100%; display: block; }
 
+/* off-screen page used to measure how much text fits */
+.measurer {
+  --pw: 400px;
+  --ph: 556px; /* a little shorter than a real page (568) so nothing lands right on the edge */
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: var(--pw);
+  height: var(--ph);
+  visibility: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
 /* ---------- page content ---------- */
 .pg {
   position: absolute;
@@ -388,11 +392,25 @@ button { font: inherit; color: inherit; }
   background: #d9d8d0;
   aspect-ratio: 3 / 2;
 }
-.frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.frame img, .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.play-badge {
+  position: absolute;
+  right: 0.45em;
+  bottom: 0.45em;
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  color: #fbfbf8;
+  background: rgba(23, 21, 47, 0.55);
+  pointer-events: none;
+}
+.play-badge svg { width: 0.95em; height: 0.95em; margin-left: 0.1em; }
 .missing { display: none; }
 .is-missing .snap-btn { cursor: default; }
-.is-missing img { display: none; }
-.is-missing .missing {
+.is-missing img, .is-missing video, .is-missing .play-badge { display: none; }
+.preview .is-missing .missing {
   position: absolute;
   inset: 0.4em;
   display: grid;
@@ -441,6 +459,14 @@ button { font: inherit; color: inherit; }
 .ch-rule { display: block; width: 2.4em; height: 1px; margin: 1.1em auto 0.9em; background: var(--ink-soft); opacity: 0.6; }
 .ch-note { margin: 0; font-size: 1.5em; line-height: 1.1; color: var(--red); }
 
+/* month opener inside a season */
+.section .pg { align-items: center; justify-content: center; text-align: center; padding-bottom: 4em; }
+.sec-of { margin: 0 0 0.9em; font-style: italic; font-size: 0.95em; color: var(--ink-soft); }
+.sec-mark { display: block; width: 0.9em; height: 0.9em; margin: 0 auto 0.7em; color: var(--red); opacity: 0.8; }
+.sec-mark svg { display: block; width: 100%; height: 100%; }
+.section h2 { font-weight: 400; font-style: italic; font-size: 2.3em; line-height: 1; }
+.sec-note { margin: 0.6em 0 0; font-family: var(--hand); font-size: 1.35em; line-height: 1.1; color: var(--red); }
+
 /* contents */
 .contents h2 { font-style: italic; font-weight: 400; font-size: 2em; margin-bottom: 0.7em; }
 .contents ol { list-style: none; margin: 0; padding: 0; }
@@ -459,7 +485,9 @@ button { font: inherit; color: inherit; }
 .toc-ch { margin-top: 0.55em; }
 .toc-ch:first-child { margin-top: 0; }
 .toc-ch button { font-style: italic; font-weight: 500; }
-.toc-item button { padding-left: 1em; }
+.toc-sec { margin-top: 0.25em; }
+.contents .toc-sec button { padding-left: 1em; font-style: italic; }
+.contents .toc-item button { padding-left: 2em; font-size: 0.95em; }
 .toc-dots { flex: 1; border-bottom: 1px dotted rgba(93, 92, 124, 0.55); transform: translateY(-0.3em); min-width: 1em; }
 .toc-num { font-variant-numeric: oldstyle-nums; color: var(--ink-soft); }
 @media (hover: hover) { .contents li button:hover .toc-label { color: var(--red); } }
@@ -476,7 +504,7 @@ button { font: inherit; color: inherit; }
   padding: 1.25em 0.6em 0 2.6em;
   overflow-y: auto;
   scrollbar-width: none;
-  font-size: 1.55em;
+  font-size: 1.42em;
   line-height: 1.25em;
   color: #23306a;
   background:
@@ -578,7 +606,9 @@ button { font: inherit; color: inherit; }
   max-width: min(94vw, 1100px);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
 }
-.lightbox img { display: block; max-width: 100%; max-height: 76vh; margin: 0 auto; }
+.lightbox img, .lightbox video { display: block; max-width: 100%; max-height: 76vh; margin: 0 auto; }
+.lightbox video { cursor: auto; background: #000; }
+.lightbox [hidden] { display: none; }
 .lightbox figcaption {
   padding: 0.4rem 0 0.1rem;
   text-align: center;

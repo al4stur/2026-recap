@@ -39,38 +39,110 @@
 
   document.title = B.title || "a book";
 
+  /* "add photos/…" labels for missing files only show while previewing on your own computer,
+     never on the live site */
+  const local = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  root.classList.toggle("preview", local);
+
   /* ---------- logical pages ---------- */
 
   const userPages = Array.isArray(B.pages) ? B.pages : [];
-  const PER_TOC = 12;
-  const tocItems = [];
-  userPages.forEach((p, i) => {
-    const label = p.title || (p.type === "letter" ? "a letter" : "");
-    if (label) tocItems.push({ chapter: p.type === "chapter", label, src: i });
-  });
-  const tocPages = Math.max(1, Math.ceil(tocItems.length / PER_TOC));
-  const FIRST_USER = 1 + tocPages;
+  const PER_TOC = 15;
+  const KINDS = ["chapter", "section", "entry", "photo", "letter"];
+  const kindOf = (p) => (p.type === "video" ? "photo" : KINDS.includes(p.type) ? p.type : "entry");
+  let inner = [];
 
-  const inner = [{ kind: "dedication" }];
-  for (let c = 0; c < tocPages; c++) inner.push({ kind: "contents", items: tocItems.slice(c * PER_TOC, (c + 1) * PER_TOC), first: c === 0 });
-  userPages.forEach((p) => inner.push({ kind: ["chapter", "entry", "photo", "letter"].includes(p.type) ? p.type : "entry", data: p }));
-  inner.push({ kind: "end" });
-  let chapterCount = 0;
-  inner.forEach((p, j) => {
-    p.num = j + 1;
-    if (p.kind === "chapter") p.chapter = ++chapterCount;
-  });
+  /* long entries and letters flow onto extra pages on their own.
+     pages are measured once at a fixed size; everything is sized in em, so it holds at every size */
+  let measurer = null;
+  function fits(page) {
+    if (!measurer) {
+      measurer = document.createElement("div");
+      measurer.className = "measurer";
+      measurer.setAttribute("aria-hidden", "true");
+      document.body.appendChild(measurer);
+    }
+    measurer.innerHTML = `<div class="face front ${page.kind}">${render(page)}</div>`;
+    const el = measurer.querySelector(".body, .letter-text");
+    return !el || el.scrollHeight <= el.clientHeight + 1;
+  }
+
+  function paginate(page) {
+    const d = page.data || {};
+    if ((page.kind !== "entry" && page.kind !== "letter") || !String(d.text || "").trim() || fits(page)) return [page];
+    const byLine = page.kind === "letter";
+    const out = [];
+    let rest = String(d.text);
+    let first = true;
+    for (let guard = 0; rest && guard < 12; guard++) {
+      const head = first ? { ...d, sign: "", margin: "" } : { type: d.type };
+      const last = { kind: page.kind, cont: !first, data: { ...head, text: rest, sign: d.sign, margin: d.margin } };
+      if (fits(last)) { out.push(last); rest = ""; break; }
+      const tokens = byLine ? rest.split(/(\n)/) : rest.split(/(\s+)/);
+      let lo = 0, hi = tokens.length;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (fits({ kind: page.kind, data: { ...head, text: tokens.slice(0, mid).join("").trimEnd() } })) lo = mid;
+        else hi = mid - 1;
+      }
+      // don't strand a line or two on the next page: pull some text over with it
+      const minRest = byLine ? 6 : 24;
+      if (tokens.length - lo < minRest) lo = Math.max(Math.min(lo, tokens.length - minRest), Math.floor(lo * 0.6));
+      if (lo === 0 && !first) lo = 1;
+      // prefer turning the page between paragraphs (or stanzas) when one is close
+      let cut = tokens.slice(0, lo).join("").length;
+      const para = rest.lastIndexOf("\n\n", cut);
+      if (para > 0 && para >= cut * (byLine ? 0.5 : 0.7)) cut = para;
+      out.push({ kind: page.kind, cont: !first, data: { ...head, text: rest.slice(0, cut).trimEnd() } });
+      rest = rest.slice(cut).replace(/^\s+/, "");
+      first = false;
+    }
+    if (rest) out.push({ kind: page.kind, cont: true, data: { type: d.type, text: rest, sign: d.sign, margin: d.margin } });
+    return out;
+  }
+
+  function buildInner() {
+    const toc = [];
+    const flowed = [];
+    let season = "";
+    userPages.forEach((p) => {
+      if (p.type === "chapter") season = p.title || "";
+      const pieces = paginate({ kind: kindOf(p), data: p, parent: season });
+      const level = p.type === "chapter" ? "toc-ch" : p.type === "section" ? "toc-sec" : season ? "toc-item" : "toc-top";
+      if (p.title) toc.push({ level, label: p.title, page: pieces[0] });
+      flowed.push(...pieces);
+    });
+    const tocCount = Math.max(1, Math.ceil(toc.length / PER_TOC));
+    const list = [{ kind: "dedication" }];
+    for (let c = 0; c < tocCount; c++) list.push({ kind: "contents", items: toc.slice(c * PER_TOC, (c + 1) * PER_TOC), first: c === 0 });
+    list.push(...flowed, { kind: "end" });
+    let ch = 0;
+    list.forEach((p, i) => {
+      p.num = i + 1;
+      if (p.kind === "chapter" && !(p.data && p.data.unnumbered)) p.chapter = ++ch;
+    });
+    return list;
+  }
 
   const FIXED = { cover: { kind: "cover" }, back: { kind: "backcover" }, endpaper: { kind: "endpaper" }, blank: { kind: "blank" } };
 
   const sparkle = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"/></svg>`;
 
+  const isVideo = (s) => /\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(s || "");
+  const playBadge = `<span class="play-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span>`;
+
   function snap(ph, i) {
     const o = typeof ph === "string" ? { src: ph } : ph || {};
+    const src = o.video || o.src;
+    const vid = Boolean(o.video) || isVideo(src);
     const cap = o.caption || "";
-    return `<figure class="snap${cap ? "" : " no-cap"}" style="--tilt:${tilt(o.src, i)}deg">
-      <button type="button" class="snap-btn" data-src="${esc(o.src)}" data-cap="${esc(cap)}" aria-label="enlarge photo${cap ? ": " + esc(cap) : ""}">
-        <span class="frame"><img src="${esc(o.src)}" alt="${esc(o.alt || cap)}" loading="lazy" decoding="async" draggable="false"><span class="missing">add ${esc(o.src)}</span></span>
+    const label = (vid ? "play video" : "enlarge photo") + (cap ? ": " + esc(cap) : "");
+    const media = vid
+      ? `<video src="${esc(src)}"${o.poster ? ` poster="${esc(o.poster)}"` : ""} muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true"></video>${playBadge}`
+      : `<img src="${esc(src)}" alt="${esc(o.alt || cap)}" loading="lazy" decoding="async" draggable="false">`;
+    return `<figure class="snap${cap ? "" : " no-cap"}${vid ? " is-video" : ""}${src ? "" : " is-missing"}" style="--tilt:${tilt(src, i)}deg">
+      <button type="button" class="snap-btn" data-src="${esc(src)}" data-cap="${esc(cap)}"${vid ? ' data-video="1"' : ""} aria-label="${label}">
+        <span class="frame">${media}<span class="missing">${src ? "add " + esc(src) : "no file yet"}</span></span>
       </button>
       ${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}
     </figure>`;
@@ -102,8 +174,8 @@
           ${p.first ? "<h2>contents</h2>" : ""}
           <ol>${p.items
             .map(
-              (t) => `<li class="${t.chapter ? "toc-ch" : "toc-item"}"><button type="button" data-goto="${FIRST_USER + t.src}">
-                <span class="toc-label">${esc(t.label)}</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">${FIRST_USER + t.src + 1}</span>
+              (t) => `<li class="${t.level}"><button type="button" data-goto="${inner.indexOf(t.page)}">
+                <span class="toc-label">${esc(t.label)}</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">${inner.indexOf(t.page) + 1}</span>
               </button></li>`
             )
             .join("")}</ol>
@@ -111,10 +183,18 @@
         </div>`;
       case "chapter":
         return `<div class="pg">
-          <p class="ch-num">chapter ${WORDS[p.chapter - 1] || p.chapter}</p>
+          ${d.title && p.chapter ? `<p class="ch-num">chapter ${WORDS[p.chapter - 1] || p.chapter}</p>` : ""}
           <h2>${esc(d.title)}</h2>
           <span class="ch-rule" aria-hidden="true"></span>
           ${d.note ? `<p class="ch-note">${esc(d.note)}</p>` : ""}
+          ${folio}
+        </div>`;
+      case "section":
+        return `<div class="pg">
+          ${d.title && p.parent ? `<p class="sec-of">${esc(p.parent)}</p>` : ""}
+          ${d.title ? `<span class="sec-mark" aria-hidden="true">${sparkle}</span>` : ""}
+          <h2>${esc(d.title)}</h2>
+          ${d.note ? `<p class="sec-note">${esc(d.note)}</p>` : ""}
           ${folio}
         </div>`;
       case "photo":
@@ -275,6 +355,7 @@
     const v = visible().filter((i) => i >= 0);
     if (current > 0 && v.length) store.set("page", String(v[v.length - 1]));
     showHint();
+    syncVideos();
   }
 
   function label() {
@@ -341,26 +422,59 @@
   /* ---------- lightbox ---------- */
 
   let lastFocus = null;
+  const lbVideo = lightbox.querySelector("video");
   function openLightbox(btn) {
     if (btn.closest(".snap").classList.contains("is-missing")) return;
     lastFocus = btn;
-    lbImg.src = btn.dataset.src;
-    lbImg.alt = (btn.querySelector("img") || {}).alt || "";
+    const vid = Boolean(btn.dataset.video);
+    lbImg.hidden = vid;
+    lbVideo.hidden = !vid;
+    if (vid) {
+      lbVideo.src = btn.dataset.src;
+      const p = lbVideo.play();
+      if (p && p.catch) p.catch(() => {});
+    } else {
+      lbImg.src = btn.dataset.src;
+      lbImg.alt = (btn.querySelector("img") || {}).alt || "";
+    }
     lbCap.textContent = btn.dataset.cap || "";
     lbCap.hidden = !btn.dataset.cap;
     lightbox.hidden = false;
+    syncVideos();
     lbClose.focus();
   }
   function closeLightbox() {
     lightbox.hidden = true;
     lbImg.removeAttribute("src");
+    lbVideo.pause();
+    lbVideo.removeAttribute("src");
+    lbVideo.load();
+    syncVideos();
     if (lastFocus) lastFocus.focus();
   }
+
+  /* clips on the open pages play silently on a loop; everything else stays paused */
+  function syncVideos() {
+    leaves.forEach((L) => {
+      L.querySelectorAll(".snap video").forEach((v) => {
+        if (!L.inert && lightbox.hidden && !reduceMotion.matches && !v.closest(".is-missing")) {
+          const p = v.play();
+          if (p && p.catch) p.catch(() => {});
+        } else {
+          v.pause();
+        }
+      });
+    });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) bookEl.querySelectorAll("video").forEach((v) => v.pause());
+    else syncVideos();
+  });
 
   /* ---------- events ---------- */
 
   document.addEventListener("error", (e) => {
-    if (e.target.tagName === "IMG" && e.target.closest(".snap")) e.target.closest(".snap").classList.add("is-missing");
+    if ((e.target.tagName === "IMG" || e.target.tagName === "VIDEO") && e.target.closest(".snap")) e.target.closest(".snap").classList.add("is-missing");
   }, true);
 
   let suppressClick = false;
@@ -423,6 +537,7 @@
 
   let rz = 0;
   function relayout() {
+    if (!inner.length) return;
     const m = measure();
     if (m !== mode) {
       const v = mode ? visible().filter((i) => i >= 0)[0] : undefined;
@@ -438,5 +553,13 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(markOverflow);
 
   syncSound();
-  relayout();
+
+  /* wait for the fonts so pages are measured with the real type (give up after 2.5s, e.g. offline) */
+  const fontsReady = document.fonts && document.fonts.load
+    ? Promise.all(['1em "Nanum Pen Script"', '1em "EB Garamond"', 'italic 1em "EB Garamond"', '500 1em "EB Garamond"'].map((f) => document.fonts.load(f).catch(() => {})))
+    : Promise.resolve();
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+    inner = buildInner();
+    relayout();
+  });
 })();
