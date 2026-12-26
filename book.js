@@ -86,42 +86,72 @@
   function paginate(page) {
     const d = page.data || {};
     if ((page.kind !== "entry" && page.kind !== "letter") || !String(d.text || "").trim() || fits(page)) return [page];
-    // a day with photos that doesn't fit on one page: try a few layouts and keep the one that
-    // shrinks the photos least and leaves the least empty paper
+    // a day with photos that doesn't fit on one page. try layouts and keep the best one:
+    //  - photos as big as possible
+    //  - every page of writing gets a photo (writing, photo, next page, writing, photo...)
+    //  - as little empty paper as possible
     if (page.kind === "entry" && (d.photos || []).length) {
-      const options = [];
-      const consider = (pages, cost) => {
-        let total = cost;
+      const stk0 = stickerList(d);
+      const paras = String(d.text).split(/\n\s*\n/);
+      const photos = d.photos;
+      let best = null;
+      const consider = (pages, extra) => {
+        let total = extra;
         for (const pg of pages) {
           if (!fits(pg)) return;
-          total += 3 * emptiness();
+          const pd = pg.data;
+          const e = emptiness();
+          total += 5 * e * e + ((pd.photos || []).length ? 12 * (1 - (pd.photoScale || 1)) : 5);
         }
-        options.push({ pages, total });
+        if (!best || total < best.total) best = { pages, total };
       };
-      const stk0 = stickerList(d);
-      // 1. everything on one page with slightly smaller photos
-      for (const ps of [0.92, 0.84, 0.76, 0.7]) consider([{ ...page, data: { ...d, photoScale: ps } }], 14 * (1 - ps) - 3);
-      // 2. writing split at a paragraph break, photos at the top of the second page
-      const paraList = String(d.text).split(/\n\s*\n/);
-      for (let k = 1; k < paraList.length; k++) {
-        const first = { ...page, data: { ...d, photos: [], text: paraList.slice(0, k).join("\n\n"), margin: "", footSticker: false } };
-        const second = { kind: "entry", cont: true, data: { type: d.type, photos: d.photos, text: paraList.slice(k).join("\n\n"), margin: d.margin, stickers: stk0.filter((s) => s.spot !== "title"), footSticker: true } };
-        consider([first, second], 1.5);
+      // one page, photos a bit smaller
+      for (const ps of [0.92, 0.84, 0.76, 0.7]) consider([{ ...page, data: { ...d, photoScale: ps } }], 0);
+      // build one page set from a list of text pieces and the photos for each page
+      const build = (texts, share, ps) => texts.map((text, i) => {
+        const last = i === texts.length - 1;
+        if (i === 0) return { ...page, data: { ...d, photos: share[i], photoScale: ps, text, margin: last ? d.margin : "", footSticker: last } };
+        return { kind: "entry", cont: true, data: { type: d.type, photos: share[i], photoScale: ps, text, margin: last ? d.margin : "", stickers: stk0.filter((s) => s.spot !== "title"), footSticker: last } };
+      });
+      const sharesFor = (m) => {
+        const out = [];
+        if (photos.length >= m) {
+          const per = photos.length / m;
+          out.push(Array.from({ length: m }, (_, i) => photos.slice(Math.round(i * per), Math.round((i + 1) * per))));
+        } else {
+          for (let first = 0; first + photos.length <= m; first++) {
+            out.push(Array.from({ length: m }, (_, i) => (i >= first && i < first + photos.length ? [photos[i - first]] : [])));
+          }
+        }
+        return out;
+      };
+      // two pages: the writing can break between any two sentences, so both pages end up about equally full
+      const sentences = [];
+      paras.forEach((p, pi) => p.split(/(?<=[.!?)\]])\s+/).forEach((s, si) => sentences.push({ s, newPara: si === 0 && pi > 0 })));
+      const joinUnits = (units) => units.map((u, k) => (k === 0 ? u.s : (u.newPara ? "\n\n" : " ") + u.s)).join("");
+      for (let cut = 1; cut < sentences.length; cut++) {
+        const texts = [joinUnits(sentences.slice(0, cut)), joinUnits(sentences.slice(cut))];
+        const midPara = !sentences[cut].newPara;
+        for (const share of sharesFor(2)) consider(build(texts, share, 1), 2.2 + (midPara ? 0.4 : 0));
       }
-      // 3. first photo with the writing, the rest big on the next page
-      if (d.photos.length > 1) {
-        const one = { ...page, data: { ...d, photos: d.photos.slice(0, 1), margin: "", footSticker: false } };
-        const rest = { kind: "entry", cont: true, data: { type: d.type, photos: d.photos.slice(1), bigPhotos: true, text: "", margin: d.margin, stickers: stk0.filter((s) => s.spot !== "photo" && s.spot !== "title"), footSticker: true } };
-        consider([one, rest], 2);
+      // three or four pages (lots of photos or writing): break at paragraphs
+      const cutsFor = (n, m) => {
+        const out = [];
+        const rec = (start, left, acc) => {
+          if (left === 0) { out.push(acc); return; }
+          for (let c = start; c <= n - left; c++) rec(c + 1, left - 1, [...acc, c]);
+        };
+        rec(1, m - 1, []);
+        return out;
+      };
+      for (let m = 3; m <= Math.min(paras.length, Math.max(3, photos.length), 4); m++) {
+        for (const cuts of cutsFor(paras.length, m)) {
+          const bounds = [0, ...cuts, paras.length];
+          const texts = bounds.slice(0, -1).map((b, i) => paras.slice(b, bounds[i + 1]).join("\n\n"));
+          for (const share of sharesFor(m)) consider(build(texts, share, 1), 2.2 * (m - 1));
+        }
       }
-      // 4. the writing on one page, all the photos big on the next
-      const words = { ...page, data: { ...d, photos: [], margin: "", footSticker: false } };
-      const pics = { kind: "entry", cont: true, data: { type: d.type, photos: d.photos, bigPhotos: true, text: "", margin: d.margin, stickers: stk0.filter((s) => s.spot !== "title"), footSticker: true } };
-      consider([words, pics], 2.5);
-      if (options.length) {
-        options.sort((a, b) => a.total - b.total);
-        return options[0].pages;
-      }
+      if (best) return best.pages;
     }
     const byLine = page.kind === "letter";
     const out = [];

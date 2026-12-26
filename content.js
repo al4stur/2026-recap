@@ -138,7 +138,7 @@ It was supposed to be a last hangout before Win left, but I feel like it was mor
       date: "july 9",
       title: "jonas day",
       place: "kajiken + a movie",
-      photos: [{ src: "photos/2026-07-09_movie.jpg", ratio: "3/4", caption: "movie night" }, { src: "photos/2026-07-09_jonas.jpg", ratio: "3/4", caption: "jonas (miss him)" }],
+      photos: [{ src: "photos/2026-07-09_jonas.jpg", ratio: "3/4", caption: "jonas (miss him)" }],
       text: `Kinda surprising that you invited me to dinner and a movie with Jonas (lowkey I miss him). I know my food put-ons haven't been the best. I DID NOT know Kajiken was a chain, I swear. But it ended up being decently okay.
 
 I feel like this was the start of our friendship in a way. Nothing crazy happened, it was just easy being around you.
@@ -224,7 +224,7 @@ I pulled up a couple times too, but that's cause you missed me. (You did.)`,
       date: "august 1",
       title: "rave-ginity: gone",
       place: "levity",
-      photos: [{ src: "photos/2026-08-01_levity.jpg", ratio: "9/16", caption: "levity!!" }],
+      photos: [{ src: "photos/2026-08-01_levity.jpg", ratio: "9/16", caption: "levity!!" }, { src: "photos/2026-08-01_levity-first-rave.mp4", poster: "photos/2026-08-01_levity-first-rave-poster.jpg", ratio: "9/16", caption: "ur first rave" }],
       text: `LEVITY. Your rave-ginity, gone hehe.
 
 I'm still surprised you actually liked it. I know I keep saying this, but raves are scary to a lot of people, so you genuinely enjoying it made me really happy. It's a different feeling when you share something you love with someone and they end up loving it too.
@@ -234,12 +234,19 @@ It's been cool watching you get more into EDM since then. But maybe it was a bad
     },
 
     {
-      type: "photo",
-      items: [
-        { src: "photos/2026-08-01_levity-first-rave.mp4", poster: "photos/2026-08-01_levity-first-rave-poster.jpg", ratio: "9/16", caption: "ur first rave" },
-        { src: "photos/2026-08-01_levity-dancing.mp4", poster: "photos/2026-08-01_levity-dancing-poster.jpg", ratio: "9/16", caption: "you were all in" },
-        { src: "photos/2026-08-01_levity-lasers.mp4", poster: "photos/2026-08-01_levity-lasers-poster.jpg", ratio: "9/16", caption: "the lasers tho" },
-      ],
+      type: "video",
+      src: "photos/2026-08-01_levity-dancing.mp4",
+      poster: "photos/2026-08-01_levity-dancing-poster.jpg",
+      ratio: "9/16",
+      caption: "you were all in",
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-08-01_levity-lasers.mp4",
+      poster: "photos/2026-08-01_levity-lasers-poster.jpg",
+      ratio: "9/16",
+      caption: "the lasers tho",
     },
 
     {
@@ -337,7 +344,7 @@ like this.]`,
       type: "entry",
       date: "the rest of september",
       title: "copycat",
-      photos: [{ src: "photos/2026-09-19_birthday-dinner.jpg", ratio: "3/4", caption: "birthday dinner :]" }, { src: "photos/2026-09-25_night-out.mp4", poster: "photos/2026-09-25_night-out-poster.jpg", ratio: "9/16", caption: "getting lit (jk)" }],
+      photos: [{ src: "photos/2026-09-19_birthday-dinner.jpg", ratio: "3/4", caption: "birthday dinner :]" }],
       text: `You got the same Gentle Monsters as me, CAUSE YOU WANNA BE ME SO BAD lol.
 
 We were drinking every weekend cause we were getting lit. Jk, it was really just us hanging out and dilly dallying here and there.
@@ -366,7 +373,7 @@ Also I don't think we can go back anytime soon, cause it got Michelin recognized
       src: "photos/2026-10_korean-dinner.jpg",
       ratio: "9/16",
       date: "early october",
-      caption: "grilled fish + a million side dishes",
+      caption: "sanbada (ur treat hehe)",
     },
 
     {
@@ -410,7 +417,7 @@ It was one of those really nice fall days, the sun was out and everyone was by t
       type: "entry",
       date: "october 29",
       title: "john summit",
-      photos: [{ src: "photos/2026-10-29_john-summit.jpg", ratio: "9/16", caption: "all the time live!!" }, { src: "photos/2026-10-29_john-summit-2.mp4", poster: "photos/2026-10-29_john-summit-2-poster.jpg", ratio: "9/16", caption: "john summit!!" }],
+      photos: [{ src: "photos/2026-10-29_john-summit.jpg", ratio: "9/16", caption: "john summit!!" }],
       text: `JOHN SUMMIT hehe. You finally got to hear ALL THE TIME LIVE!!
 
 Still sorry for being dramatic about a stupid shirt. Looking back it really wasn't a big deal. When I think about that night now, I just think about how happy you were.`,
@@ -421,7 +428,15 @@ Still sorry for being dramatic about a stupid shirt. Looking back it really wasn
       src: "photos/2026-10-29_john-summit-1.mp4",
       poster: "photos/2026-10-29_john-summit-1-poster.jpg",
       ratio: "9/16",
-      caption: "from up top",
+      caption: "all the time live!!",
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-10-29_john-summit-2.mp4",
+      poster: "photos/2026-10-29_john-summit-2-poster.jpg",
+      ratio: "9/16",
+      caption: "you were so hype lol",
     },
 
     { type: "section", title: "november", note: "ur birthday month!" },
@@ -430,7 +445,7 @@ Still sorry for being dramatic about a stupid shirt. Looking back it really wasn
       type: "entry",
       date: "november",
       title: "sleepovers",
-      photos: [{ src: "photos/2026-11_mirror.jpg", ratio: "9/16", caption: "fit check" }],
+      photos: [{ src: "photos/2026-11_mirror.jpg", ratio: "9/16", caption: "one of ur favorite photos of me" }],
       text: `Just us hanging out and me sleeping over here and there.
 
 There's not much to say about these nights, but honestly some of my favorite times with you are the ones where we're not doing anything at all. Those are the moments nobody takes pictures of, so I wanted to write them down.`,
@@ -485,7 +500,7 @@ Then we did the deed that day... ermmm. Moving on lol.`,
       src: "photos/2026-11-25_painting-cups.mp4",
       poster: "photos/2026-11-25_painting-cups-poster.jpg",
       ratio: "9/16",
-      caption: "focus mode",
+      caption: "my jeniffer",
     },
 
     // ═════════════════════════ WINTER ═════════════════════════
