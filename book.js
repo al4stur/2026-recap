@@ -70,6 +70,20 @@
   function paginate(page) {
     const d = page.data || {};
     if ((page.kind !== "entry" && page.kind !== "letter") || !String(d.text || "").trim() || fits(page)) return [page];
+    // before spilling onto another page, try making the photos a bit smaller so the entry fits on one
+    if (page.kind === "entry" && (d.photos || []).length) {
+      for (const ps of [0.88, 0.76, 0.66, 0.58]) {
+        const smaller = { ...page, data: { ...d, photoScale: ps } };
+        if (fits(smaller)) return [smaller];
+      }
+      // still too long: give the writing its own page and the photos the next one,
+      // instead of leaving a couple of lines alone on a mostly empty page
+      const words = { ...page, data: { ...d, photos: [], margin: "", footSticker: false } };
+      if (fits(words)) {
+        const pics = { kind: "entry", cont: true, data: { type: d.type, photos: d.photos, bigPhotos: true, text: "", margin: d.margin, stickers: stickerList(d), footSticker: true } };
+        return [words, pics];
+      }
+    }
     const byLine = page.kind === "letter";
     const out = [];
     let rest = String(d.text);
@@ -188,7 +202,7 @@
         <span class="frame"${r ? ` style="aspect-ratio:${r.toFixed(4)}"` : ""}>${media}<span class="missing">${src ? "add " + esc(src) : "no file yet"}</span></span>
       </button>
       ${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}
-      ${ctx === "page" ? stk(stickerList(o)[0], "corner") : extra || ""}
+      ${extra || (ctx === "page" ? stk(stickerList(o)[0], "corner") : "")}
     </figure>`;
   }
 
@@ -267,16 +281,20 @@
         const photoItem = photos.length ? at("photo") : null;
         const bottomItem = at("bottom") || (!photos.length && at("photo")) || null;
         const footStk = bottomOk ? stk(bottomItem, "foot") : "";
-        return `<div class="pg">
+        const ps = d.photoScale || 1;
+        // margin notes land in a different spot on each page, right after the writing
+        const nh = hash(String(d.margin || "") + String(d.title || d.text || "").slice(0, 20));
+        const footStyle = `--nr:${(nh % 11) - 6}deg;--nt:${(0.5 + (nh % 5) * 0.15).toFixed(2)}em`;
+        return `<div class="pg${p.cont ? " cont" : ""}">
           <header>
             ${headStk}
             ${d.date ? `<p class="date">${esc(d.date)}</p>` : ""}
             ${d.title ? `<h2>${esc(d.title)}</h2>` : ""}
             ${d.place ? `<p class="place">${esc(d.place)}</p>` : ""}
           </header>
-          ${photos.length ? `<div class="snaps n${photos.length}">${photos.map((ph, k) => snap(ph, k, photos.length === 1 ? "single" : "", k === 0 ? stk(photoItem, "corner") : "")).join("")}</div>` : ""}
+          ${photos.length ? `<div class="snaps n${photos.length}${d.bigPhotos ? " big" : ""}" style="--ps:${ps}">${photos.map((ph, k) => snap(ph, k, photos.length === 1 ? (d.bigPhotos ? "page" : "single") : "", k === 0 ? stk(photoItem, "corner") : "")).join("")}</div>` : ""}
           <div class="body">${paras(d.text)}</div>
-          ${footStk || d.margin ? `<div class="foot">${footStk}${d.margin ? `<p class="margin">${esc(d.margin)}</p>` : ""}</div>` : ""}
+          ${footStk || d.margin ? `<div class="foot v${nh % 3}" style="${footStyle}">${footStk}${d.margin ? `<p class="margin">${esc(d.margin)}</p>` : ""}</div>` : ""}
           ${folio}
         </div>`;
       }

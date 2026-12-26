@@ -318,7 +318,7 @@ button { font: inherit; color: inherit; }
   color: var(--ink-soft);
 }
 .entry .body {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
@@ -427,17 +427,20 @@ button { font: inherit; color: inherit; }
 .snap figcaption {
   margin: 0.15em 0 0;
   text-align: center;
-  font-size: 1.25em;
+  font-size: calc(1.25em * clamp(0.82, var(--ps, 1), 1));
   line-height: 1.2;
   color: var(--ink);
 }
-.snaps.n1 .snap { width: 80%; }
-.snaps.n2 .snap { width: 47%; }
+.snaps.n1 .snap { width: calc(80% * var(--ps, 1)); }
+.snaps.n2 .snap { width: calc(47% * var(--ps, 1)); }
 .snaps.n2 .frame { aspect-ratio: 1; }
 .snaps.n2 .snap + .snap { margin-top: 0.6em; }
-.snaps.n3 .snap { width: 31%; }
+.snaps.n3 .snap { width: calc(31% * var(--ps, 1)); }
 .snaps.n3 .frame { aspect-ratio: 3 / 4; }
-.snaps.n1 .snap.sized, .photo .snap.sized { width: var(--w); }
+.snaps.n1 .snap.sized { width: calc(var(--w) * var(--ps, 1)); }
+.photo .snap.sized, .snaps.big.n1 .snap.sized { width: var(--w); }
+.snaps.big.n1 .snap { width: 84%; }
+.snaps.big.n1 .frame { aspect-ratio: 4 / 5; }
 
 /* stickers: die-cut look with a white edge and a soft shadow.
    your own sticker images keep their own edges and just get the shadow */
@@ -460,8 +463,16 @@ button { font: inherit; color: inherit; }
 @media (hover: hover) {
   .stk:not(.corner):hover { transform: rotate(calc(var(--r, 0deg) * -1)) scale(1.08); }
 }
-.foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.6em; margin-top: 0.5em; flex: none; }
-.foot .margin { margin: 0 0 0 auto; }
+/* the bottom row: a sticker and the red note, placed right after the writing,
+   in one of three arrangements so they don't always sit in the same corner */
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; margin-top: var(--nt, 0.8em); flex: none; }
+.foot .margin { margin: 0 0 0 auto; transform: rotate(var(--nr, -3deg)); }
+.foot.v1 .margin { order: -1; margin: 0 auto 0 0.4em; text-align: left; }
+.foot.v2 { justify-content: center; }
+.foot.v2 .margin { margin: 0 0 0 8%; text-align: center; }
+
+/* a page that only holds the end of an entry: keep the writing in the middle, not stranded at the top */
+.entry .pg.cont { justify-content: center; padding-bottom: 3.6em; }
 
 /* full-page photo */
 .photo .pg { align-items: center; justify-content: center; }

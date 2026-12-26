@@ -37,7 +37,7 @@ window.BOOK = {
   subtitle: "a book for jeniffer",
   year: "2026",
 
-  dedication: "for jeniffer,\nfrom the guy who put u on to edm :P",
+  dedication: "for jeniffer,\nfrom your situationship and who put u on to edm :]",
   signature: "alastaire",
 
   pages: [
@@ -58,8 +58,8 @@ Take your time with it :]`,
 
     {
       type: "photo",
-      src: "photos/memory-shop.jpg",
-      ratio: 0.351,
+      src: "photos/memory-shop.gif",
+      ratio: 0.338,
       caption: "i ♥ us",
     },
 
@@ -108,7 +108,7 @@ Looking back, I feel like this was the first time I really saw you just being yo
       date: "july 5",
       title: "meeting the fam",
       place: "lolitas",
-      photos: [{ src: "photos/2026-07-05_pool.jpg", ratio: "3/4", caption: "pool with the fam" }],
+      photos: [{ src: "photos/2026-07-05_pool.jpg", ratio: "3/4", caption: "pool with us!" }],
       text: `We met the fam, Win's long-time friend group. Obviously at first I was like who are these people lol. I didn't really know anyone or where I fit in.
 
 When we had dinner and drinks with them, I'm really glad you were there, cause you were the only person I knew there (besides Win duh). And yes, I ate my first oyster ever that day lol.
