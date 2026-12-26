@@ -21,6 +21,13 @@
   keep clips short and small, see the readme for how to shrink them.
   a photo that can't be found shows its file name, so you know what to add.
 
+  stickers: put your sticker images (transparent .png) in the stickers/ folder, then add them to a page:
+      stickers: ["stickers/cat.png", "stickers/heart.png"]
+  the 1st goes next to the title, the 2nd at the bottom, the 3rd on the corner of the first photo.
+  to choose exactly:  { src: "stickers/cat.png", spot: "photo", size: 1.3, tilt: -8 }
+  spot is "title", "bottom" or "photo". size 1 is normal. chapters and photo/video pages take one:
+      sticker: "stickers/sun.png"
+
   text: a blank line starts a new paragraph. inside a letter or poem, a single line break stays a line break.
   anything with a title shows up in the contents page.
 */
@@ -37,14 +44,23 @@ window.BOOK = {
     {
       type: "letter",
       title: "before you start",
-      text: `hi jeniffer,
+      text: `Hi Jeniffer,
 
-yes this book is for you, but it's more special than that. i know how you're always reminiscing about the past couple months, especially north coast, so making this was the best thing i could come up with.
+Yes this book is for you, but it's a little more special than that. I know you're always reminiscing about the past couple months, especially North Coast, so I wanted to put all of it in one place for you to look back on whenever you want.
 
-wish it was physical but i have no printer lol. i think it's cooler this way though!
+I wish it was physical but I don't have a printer lol. I think it's cooler this way though.
 
-also writing this was legit a trip down memory lane. just the progression of us is crazy to me.`,
+Writing this was honestly a trip down memory lane. Just seeing how everything progressed is crazy to me. There was way more to us than what's in here, but I wanted to point out the big parts of our friendship.
+
+Take your time with it :]`,
       sign: "alastaire",
+    },
+
+    {
+      type: "photo",
+      src: "photos/memory-shop.jpg",
+      ratio: 0.351,
+      caption: "i ♥ us",
     },
 
     // ═════════════════════════ SUMMER ═════════════════════════
@@ -58,9 +74,9 @@ also writing this was legit a trip down memory lane. just the progression of us 
       title: "the first time",
       place: "yvonne's",
       photos: [{ src: "photos/yvonnes.jpg", ratio: "3/4", caption: "the drink had a pineapple on it" }],
-      text: `win invited me to yvonne's and that's where i met you for the first time. we drank, i exemplified my ex-26 inch waist lolol, and that was kinda it.
+      text: `Win invited me to Yvonne's and that's where I met you for the first time. We drank, I showed off my ex 26 inch waist lol, and honestly that was kinda it. I didn't think anything of it.
 
-crazy to think the whole book starts with a random night that neither of us thought anything of.`,
+It's crazy to me that this is where it all started. It was just a normal night, and I had no idea I'd be writing about it six months later.`,
       margin: "RIP the waist",
     },
 
@@ -70,9 +86,11 @@ crazy to think the whole book starts with a random night that neither of us thou
       title: "day 2 of all of us",
       place: "f1 arcade → fireworks → ktv",
       photos: [{ src: "photos/f1-arcade.jpg", ratio: 0.833, caption: "team jeniffer vs team al4stur" }],
-      text: `the thing is i wasn't even supposed to come. we went to f1 arcade and then just dilly dallied the whole day, watched the fireworks, and somehow ended up at ktv till 1am.
+      text: `I wasn't even supposed to come that day, that's the thing. We went to F1 Arcade and then just dilly dallied the whole day. We watched the fireworks and somehow ended up at KTV till 1am.
 
-and you just walked off with my GENTLE MONSTER GLASSES like they were yours. i was like o shittttt LOLL. should've known right then you were gonna be trouble.`,
+And at some point you just took my Gentle Monster glasses and walked off with them like they were yours. I was like OH SHIIII lol.
+
+Looking back, I feel like this was the first time I really saw you just being yourself. Loud, a little chaotic, not trying to be anything. Honestly that's still my favorite version of you.`,
       margin: "they were my glasses btw",
     },
 
@@ -82,6 +100,7 @@ and you just walked off with my GENTLE MONSTER GLASSES like they were yours. i w
       poster: "photos/ktv-poster.jpg",
       ratio: "9/16",
       caption: "ktv till 1am",
+     
     },
 
     {
@@ -89,10 +108,22 @@ and you just walked off with my GENTLE MONSTER GLASSES like they were yours. i w
       date: "july 5",
       title: "meeting the fam",
       place: "lolitas",
-      photos: [],
-      text: `we met win's long-time friend group! obviously i was like who tf are these people lol. but looking back it's really nice to see how it all ended up, especially for you making new girl friends :]
+      photos: [{ src: "photos/2026-07-05_pool.jpg", ratio: "3/4", caption: "pool with the fam" }],
+      text: `We met the fam, Win's long-time friend group. Obviously at first I was like who are these people lol. I didn't really know anyone or where I fit in.
 
-lolitas was acc kinda mid but i'd go again just to try more things lolol`,
+When we had dinner and drinks with them, I'm really glad you were there, cause you were the only person I knew there (besides Win duh). And yes, I ate my first oyster ever that day lol.
+
+But it's nice to see how it all ended up, especially for you. You made new girl friends that day and I'm really happy you did :]
+
+Lolitas was kinda mid ngl, but I'd go again just to try more things.`,
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-07-05_first-oyster.mp4",
+      poster: "photos/2026-07-05_first-oyster-poster.jpg",
+      ratio: "9/16",
+      caption: "my first oyster ever",
     },
 
     {
@@ -100,10 +131,19 @@ lolitas was acc kinda mid but i'd go again just to try more things lolol`,
       date: "july 6",
       title: "the last day",
       place: "yume → flight club",
-      photos: [],
-      text: `awwww last day :[ i was at work when you randomly reached out asking if i wanted to have dinner with y'all. we devoured that yume (your first time!!) then dilly dallied again, and flight club, hehe, that snapdragon drink was soo good.
+      photos: [{ src: "photos/2026-07-06_snapdragon.jpg", ratio: "9/16", caption: "the snapdragon" }],
+      text: `Awww the last day :[ I was working when you randomly texted me asking if I wanted to get dinner with you guys, and obviously I said yes.
 
-but it felt like more than a last-day hangout. it was this little closure that pulled all of us together before win left, and gave us a reason to keep reaching out after. even though i was only 19… ermmm`,
+We devoured Yume, your first time having it, and then just dilly dallied again. Then Flight Club, and that snapdragon drink was soo good (even though I was only 19... ermmm).
+
+It was supposed to be a last hangout before Win left, but I feel like it was more than that. It kinda brought all of us together and gave us a reason to keep reaching out after he left. If that night didn't happen, I don't know if we'd still be hanging out like this.`,
+    },
+
+    {
+      type: "photo",
+      src: "photos/2026-07-06_flight-club-darts.jpg",
+      ratio: "9/16",
+      caption: "flight club",
     },
 
     {
@@ -111,10 +151,12 @@ but it felt like more than a last-day hangout. it was this little closure that p
       date: "july 9",
       title: "jonas day",
       place: "kajiken + a movie",
-      photos: [],
-      text: `kinda surprising that you invited me to dinner and a movie with jonas (lowk i miss him). look i know my put-ons have not been it. i DID NOT know kajiken was a fucking chain. but it ended up decently okay…
+      photos: [{ src: "photos/2026-07-09_movie.jpg", caption: "movie night" }, { src: "photos/2026-07-09_jonas.jpg", caption: "jonas (miss him)" }],
+      text: `Kinda surprising that you invited me to dinner and a movie with Jonas (lowkey I miss him). I know my food put-ons haven't been the best. I DID NOT know Kajiken was a chain, I swear. But it ended up being decently okay.
 
-i feel like this was the start of our friendship in a way. and yes, thank you for putting me on to project hail mary LOLLL. after that it was just us getting to know each other in between me studying and working all the time.`,
+I feel like this was the start of our friendship in a way. Nothing crazy happened, it was just easy being around you.
+
+And yes, thank you for putting me on to Project Hail Mary lol. After that it was mostly us texting back and forth, and I guess getting to know each other more. But yeah, we made it happen!`,
       margin: "it's a CHAIN??",
     },
 
@@ -122,10 +164,11 @@ i feel like this was the start of our friendship in a way. and yes, thank you fo
       type: "entry",
       date: "july 11",
       title: "the beach",
-      photos: [],
-      text: `heh how did i even end up here. this is where i met alan for the first time, what a character. you just spontaneously invited me to the beach and i still don't know why…
+      place: "a very chinese time",
+      photos: [{ src: "photos/2026-07-11_beach-night.jpg", ratio: "9/16", caption: "the beach at night" }],
+      text: `Heh how did I even end up here. You spontaneously invited me to the beach, and that's where I met Alan for the first time. What a character.
 
-acc the more i write this, the more i realize why you invited me to all these things :]`,
+Honestly I'm still lost on why you invited me, especially back then lol. But I'm glad you did :]`,
     },
 
     {
@@ -133,9 +176,9 @@ acc the more i write this, the more i realize why you invited me to all these th
       date: "july 12 – 15",
       title: "kajiken mid. empire mid.",
       photos: [],
-      text: `just us texting blah blah blah.
+      text: `Just us texting blah blah blah.
 
-kajiken mid. empire mid. okay, my fault for the bad put-ons lol. i'm working on it.`,
+Kajiken mid. Empire mid. Okay that's my fault for the bad put-ons lol. I don't even remember the food honestly, I just remember being on my phone a lot more than usual.`,
     },
 
     {
@@ -143,9 +186,11 @@ kajiken mid. empire mid. okay, my fault for the bad put-ons lol. i'm working on 
       date: "july 16",
       title: "i put u on to edm :P",
       photos: [],
-      text: `the day i put you on to edm :P (look where that got us lol)
+      text: `The day I put you on to EDM :P I had no idea what I was starting.
 
-you also told me about meeting april for the first time hehe. it was funny seeing you so nervous, lil crash out with u LOLL. and i almost forgot, you were hanging out with eunice for the first time at that mala place too. lowkey a big week for you making friends.`,
+You also told me about meeting April for the first time and you were so nervous lol, it was funny seeing you crash out a little. And I almost forgot, you were also hanging out with Eunice for the first time at that mala place.
+
+It's kinda crazy to look back on, cause now they're a big part of your year. Everyone starts as a stranger I guess. Including me.`,
       margin: "you're welcome",
     },
 
@@ -155,9 +200,11 @@ you also told me about meeting april for the first time hehe. it was funny seein
       title: "the seaport run",
       place: "caleb's → seaport → yours",
       photos: [],
-      text: `somehow you put me on to country, idfk how. i was legit on a 21km run and you just sent me a playlist and i mindlessly listened to the whole thing.
+      text: `Somehow you put me on to country, I still don't know how. I was on a 21km run and you just sent me a playlist, so I listened to the whole thing.
 
-then i ended up at caleb's to pregame, y'all went to the club and i went home drunk LMAO. you wanted me to pick you up so i ran all the way to seaport. i'd do that for anyone honestly, but i think i just wanted to be around you. walking back to yours late that night was one of those small moments i still think about.`,
+Later I ended up at Caleb's to pregame. You guys went to the club and I went home drunk lol. Then you wanted me to pick you up, so I ran all the way to Seaport.
+
+I feel like I'd do that for anyone honestly, I just like having people around. But that night I really wanted to see you. We walked back to yours late at night, and I don't remember everything we talked about, but I remember that walk.`,
     },
 
     {
@@ -166,9 +213,9 @@ then i ended up at caleb's to pregame, y'all went to the club and i went home dr
       title: "albany",
       place: "albany",
       photos: [],
-      text: `you went to albany and apparently got DRUNK af LMAOO. we were texting the whole night and i'm still not sure why you didn't just talk to your friends lol.
+      text: `You went to Albany and apparently got DRUNK lol, and we were texting the whole night. I'm still not sure why you were talking to me instead of your friends who were right there.
 
-(i'm not complaining though)`,
+Not complaining though. I actually think about that a lot, that out of everyone there, you were texting me.`,
     },
 
     {
@@ -176,33 +223,59 @@ then i ended up at caleb's to pregame, y'all went to the club and i went home dr
       date: "july 19 – 30",
       title: "blabbering",
       photos: [],
-      text: `LMAOAO more of us texting. it's very cute looking back, just us blabbering about nothing for hours.
+      text: `More of us texting. Looking back it's kinda embarrassing but also really cute, just us blabbering about nothing for hours.
 
-somewhere in there i asked you to come to north coast LMAOO and yahh. i pulled up a couple times too, but that's cuz u missed me LOLOL.`,
+Somewhere in there I asked you to come to North Coast lol. I acted chill about it but I was not chill about it.
+
+I pulled up a couple times too, but that's cause you missed me. (You did.)`,
     },
 
-    // ───────────────────────── august ─────────────────────────
     { type: "section", title: "august", note: "the rabbit hole" },
 
     {
       type: "entry",
       date: "august 1",
       title: "rave-ginity: gone",
-      photos: [],
-      text: `LEVITYYYY HEHEHE. i'm still surprised you actually liked it LOLLLL.
+      place: "levity",
+      photos: [{ src: "photos/2026-08-01_levity.jpg", ratio: "9/16", caption: "levity!!" }],
+      text: `LEVITY. Your rave-ginity, gone hehe.
 
-i know i'm repeating myself but raves are scary to a lot of people, so you genuinely enjoying it made me really happy. and it's been so cool watching you get into edm since then.
+I'm still surprised you actually liked it. I know I keep saying this, but raves are scary to a lot of people, so you genuinely enjoying it made me really happy. It's a different feeling when you share something you love with someone and they end up loving it too.
 
-buuut maybe it was a bad idea for you to go, cuz now you're in this whole rabbit hole of raves…`,
+It's been cool watching you get more into EDM since then. But maybe it was a bad idea taking you, cause now you're in this whole rabbit hole of raves lol.`,
       margin: "no regrets tho",
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-08-01_levity-first-rave.mp4",
+      poster: "photos/2026-08-01_levity-first-rave-poster.jpg",
+      ratio: "9/16",
+      caption: "ur first rave",
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-08-01_levity-dancing.mp4",
+      poster: "photos/2026-08-01_levity-dancing-poster.jpg",
+      ratio: "9/16",
+      caption: "you were all in",
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-08-01_levity-lasers.mp4",
+      poster: "photos/2026-08-01_levity-lasers-poster.jpg",
+      ratio: "9/16",
+      caption: "the lasers tho",
     },
 
     {
       type: "entry",
       date: "august 4",
       title: "mid ass steak",
-      photos: [],
-      text: `somehow ended up hanging with april and caleb for this mid ass steak LOL. the company was better than the steak at least.`,
+      photos: [{ src: "photos/2026-08-04_steakhouse.jpg", ratio: "9/16", caption: "the mid steak place" }],
+      text: `Somehow ended up hanging with April and Caleb for this mid ass steak lol. The steak was mid but the night was good.`,
     },
 
     {
@@ -210,17 +283,20 @@ buuut maybe it was a bad idea for you to go, cuz now you're in this whole rabbit
       date: "august 5 – 16",
       title: "north coast logistics",
       photos: [],
-      text: `just texting and me coming over. pretty sure we talked about north coast logistics the whole time and how me and win are so unorganized lol. you were very patient with us.`,
+      text: `Just texting and me coming over. I'm pretty sure we only talked about North Coast logistics and how unorganized me and Win are lol.
+
+Nothing crazy happened in those weeks, but I liked them a lot. It was just us looking forward to something together.`,
     },
 
     {
       type: "entry",
       date: "august 19",
       title: "fuck your monk mode",
-      photos: [],
-      text: `hehehee. if you ever go on monk mode again, include me. JINJEE BECAUSE YOU NEEDED IT GIRLLL.
+      place: "jinjee",
+      photos: [{ src: "photos/2026-08-19_jinjee-grill.jpg", caption: "jinjee!!" }, { src: "photos/2026-08-19_jinjee-board.jpg", caption: "you needed it" }],
+      text: `You said you were going on monk mode, and I said no lol. So we got Jinjee because you needed it. If you ever go on monk mode again, include me.
 
-no escaping from me ever :] i love taking care of people, but especially you.`,
+I like taking care of people, that's just how I am. But with you it's different in a way. I don't even have to think about it. I just want to take care of you.`,
     },
 
     {
@@ -228,9 +304,9 @@ no escaping from me ever :] i love taking care of people, but especially you.`,
       date: "august 20 → north coast",
       title: "the hype",
       photos: [],
-      text: `i remember you complaining about you and your roommates having communication problems, especially with cleaning, which was kinda funny hehe.
+      text: `I remember you complaining about you and your roommates having communication problems, especially with cleaning, which was kinda funny lol.
 
-but mostly that stretch was just us hyping up north coast (and you drinking lol).`,
+But mostly it was just us hyping up North Coast and you drinking. Honestly the waiting was half the fun.`,
     },
 
     // ═════════════════════════ FALL ═════════════════════════
@@ -242,56 +318,66 @@ but mostly that stretch was just us hyping up north coast (and you drinking lol)
       type: "entry",
       date: "september 3 – 7",
       title: "north coast",
-      photos: [],
-      text: `HEHEHEHEHEH. a lot happened that week so let's recap a bit.
+      photos: [{ src: "photos/2026-09_north-coast-hug.jpg", ratio: "3/4", caption: "north coast" }],
+      text: `NORTH COAST. A lot happened that week so let me try to recap.
 
-picking you up from the airport loll, then north coast. you tried pretty much everything, and lowkey it worried me a little, but i know you can handle yourself :] it was so nice seeing you get along with everyone there, win, eunice, xiao, all of them.
+I picked you up from the airport and then we were there. You took every drug known to mankind lol. Molly, shrooms, idk what else. I'll be honest, it kinda worried me, but I know you can handle yourself, and you did.
 
-i know you miss it a lot. but there's always going to be a next time. maybe edc orlando, get everyone together again. i'll probably announce it sometime in 2027, april or may-ish, so stay tuned :]`,
+It's funny cause I went to LEVITY and had such a great time, but it was kinda sad you weren't there. It's okay though :] I think it was best for you to be around everybody than just me.
+
+What I remember most is seeing you with everyone, Win, Eunice, Xiao, all of them. It didn't feel like you were new to the group anymore. You were just part of it. I don't think I've seen you that happy and free before.
+
+I know you miss it a lot. But there's always gonna be a next time. Maybe EDC Orlando with everyone again. I'll probably announce it sometime in 2027, around April or May :]`,
       margin: "next time is coming",
+    },
+
+    {
+      type: "photo",
+      src: "photos/2026-09_north-coast-photobooth.jpg",
+      ratio: "9/16",
+      caption: "coasties at home",
+    },
+
+    {
+      type: "photo",
+      src: "photos/2026-09_north-coast-pizza.jpg",
+      ratio: "3/4",
+      caption: "deep dish in chicago",
     },
 
     {
       type: "letter",
       title: "north coast, a poem",
-      text: `north coast, a poem
+      text: `north coast
 
-airport pickup first,
-somehow the calm part.
-then win, eunice, xiao,
-the whole crew,
-a week of bass
-in our chests.
-you tried a lil bit
-of everything
-(yes, i was watching).
+[draft — your poem goes here.
+short lines read best,
+about this long.
 
-there are things
-from that week
-we swore we'd never
-bring up.
-i'm bringing them up. lol.
-
-but mostly i remember you
-not caring who saw,
-dancing like boston
-would never find out,
-just being you,
-loud and free.
-
-we'll do it again.
-next time, even bigger.`,
+leave a blank line
+between stanzas,
+like this.]`,
     },
 
     {
       type: "entry",
       date: "the rest of september",
       title: "copycat",
-      photos: [],
-      text: `you got the same fucking gentle monsters as me, CUZ U WANNA BE MEEE SO BADDD.
+      photos: [{ src: "photos/2026-09-19_birthday-dinner.jpg", ratio: "3/4", caption: "birthday dinner :]" }],
+      text: `You got the same Gentle Monsters as me, CAUSE YOU WANNA BE ME SO BAD lol.
 
-us drinking every single weekend cuz WE GETTING LIT. jkjk, it was just us hanging out lol. dilly dallying here and there. nothing big, but those were the days that made us us.`,
+We were drinking every weekend cause we were getting lit. Jk, it was really just us hanging out and dilly dallying here and there.
+
+Nothing big happened these weeks, but I feel like these are the days that matter the most in a way. We didn't need a reason to see each other anymore.`,
       margin: "copycat",
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-09-25_night-out.mp4",
+      poster: "photos/2026-09-25_night-out-poster.jpg",
+      ratio: "9/16",
+      caption: "getting lit (jk)",
     },
 
     {
@@ -300,12 +386,13 @@ us drinking every single weekend cuz WE GETTING LIT. jkjk, it was just us hangin
       title: "mahaniyom",
       place: "mahaniyom",
       photos: [],
-      text: `finally a good put-on hehehe. glad you liked it.
+      text: `Mahaniyom put on, finally a good one hehe. I'm glad you liked it.
 
-i think that was the day you told me you like the way i smell. i still don't get it, but i'll take it.`,
+I think that was the day you told me you like the way I smell. I still don't get it, but I'm not gonna lie, I think about it sometimes lol.
+
+Also I don't think we can go back anytime soon, cause it got Michelin recognized and now it's all booked up :[`,
     },
 
-    // ───────────────────────── october ─────────────────────────
     { type: "section", title: "october", note: "okay speed run a bit lol" },
 
     {
@@ -313,9 +400,9 @@ i think that was the day you told me you like the way i smell. i still don't get
       date: "october 9",
       title: "san holo",
       photos: [],
-      text: `we met nalani and jon for the first time, the couple!! LMAOO not sure if you two ever reached out again.
+      text: `We met Nalani and Jon for the first time, the couple lol. Not sure if you two ever talked again though.
 
-then you had to leave early for yk what… i was kinda sad when you left but it's okay :] meowmeow`,
+Then you had to leave early for you know what. I was kinda sad when you left, but it's okay :] meow meow`,
     },
 
     {
@@ -323,12 +410,11 @@ then you had to leave early for yk what… i was kinda sad when you left but it'
       date: "october 29",
       title: "john summit",
       photos: [],
-      text: `hehe JOHN SUMMIT. you finally got to hear all the time LIVEEE!!! LOLOL
+      text: `JOHN SUMMIT hehe. You finally got to hear ALL THE TIME LIVE!!
 
-and yes, i'm still sorry for being dramatic about a stupid fucking shirt. it's okay lol. the night was still one of my favorites.`,
+Still sorry for being dramatic about a stupid shirt. Looking back it really wasn't a big deal. When I think about that night now, I just think about how happy you were.`,
     },
 
-    // ───────────────────────── november ─────────────────────────
     { type: "section", title: "november", note: "ur birthday month!" },
 
     {
@@ -336,7 +422,9 @@ and yes, i'm still sorry for being dramatic about a stupid fucking shirt. it's o
       date: "november",
       title: "sleepovers",
       photos: [],
-      text: `just us hanging out and me sleeping over here and there. honestly some of my favorite parts of the year were the ones where we didn't do anything at all.`,
+      text: `Just us hanging out and me sleeping over here and there.
+
+There's not much to say about these nights, but honestly some of my favorite times with you are the ones where we're not doing anything at all. Those are the moments nobody takes pictures of, so I wanted to write them down.`,
     },
 
     {
@@ -345,7 +433,9 @@ and yes, i'm still sorry for being dramatic about a stupid fucking shirt. it's o
       title: "nostalgic food",
       place: "mecha noodle bar",
       photos: [],
-      text: `going out to mecha noodle bar. YES WE GOT TO EAT OUR NOSTALGIC FOOD. obviously yours is from college and mine is from back home LMAOO, but it was nostalgic for both of us in our own ways.`,
+      text: `Mecha Noodle Bar, WE FINALLY GOT TO EAT OUR NOSTALGIC FOOD. Obviously yours is from college and mine is from where I'm from lol.
+
+Same food but different memories for both of us. I liked that a lot.`,
     },
 
     {
@@ -354,9 +444,9 @@ and yes, i'm still sorry for being dramatic about a stupid fucking shirt. it's o
       title: "the quarter zip",
       place: "aritzia (for emergencies)",
       photos: [],
-      text: `i gave you your gifts lolol. then got my neck so FUCKING MARKED UP that i had to go to aritzia and buy a quarter zip…
+      text: `I gave you your gifts lol, then got my neck SO marked up that I had to go to Aritzia and buy a quarter zip to cover it.
 
-hehe i miss the marks.`,
+Hehe I miss the marks.`,
       margin: "worth it",
     },
 
@@ -365,9 +455,9 @@ hehe i miss the marks.`,
       date: "november 20",
       title: "happy birthday!!",
       photos: [],
-      text: `HAPPY BIRTHDAY OBVIOUSLY. i couldn't be there cuz you were busy and i had a rave, but i was thinking about you.
+      text: `HAPPY BIRTHDAY obviously. I couldn't be there cause you were busy and I had a rave, but I was thinking about you.
 
-i know that week also had some heavy talks with your ex. i'm not gonna make you relive any of it, i just want you to know i was in your corner then and i still am.`,
+I know that week you and your ex had some talks too. I'm not gonna make you relive any of it. I just hope you're doing okay.`,
     },
 
     {
@@ -375,9 +465,9 @@ i know that week also had some heavy talks with your ex. i'm not gonna make you 
       date: "november 25",
       title: "birthday hangout",
       photos: [],
-      text: `i gave you alastaire the bear rawrrr. we painted our clay shot cups (i still need to see what mine looks like pleaseee). that hangout was very cute, and you were cute.
+      text: `Your birthday hangout hehe. I gave you Alastaire the bear, rawrrr, and we painted our clay shot cups (I still need to see what mine looks like pleaseee). That hangout was really cute, and you were cute.
 
-then we did the deed that day… ermmm. moving on lol.`,
+Then we did the deed that day... ermmm. Moving on lol.`,
       margin: "take care of the bear",
     },
 
@@ -391,9 +481,9 @@ then we did the deed that day… ermmm. moving on lol.`,
       date: "december 5",
       title: "alleycvt",
       photos: [],
-      text: `no pictures from this one cuz my phone was messed up, so you'll have to remember it with me.
+      text: `No pictures from this one cause my phone was messed up, so you'll have to remember it with me.
 
-you were GONE during that uber ride and it was really funny. and how tf did we do it 3 times that day. ermm. anyways…`,
+You were GONE during that Uber ride and it was so funny. And how did we do it 3 times that day. Ermm. Anyways...`,
     },
 
     {
@@ -402,9 +492,11 @@ you were GONE during that uber ride and it was really funny. and how tf did we d
       title: "newport",
       place: "newport",
       photos: [],
-      text: `newport trip!!! hehehe. i love our one on one time, but i loved this one because it wasn't in boston. i want to do more of these, especially once i'm working a 9-5, monday to friday, so we have our weekends.
+      text: `Newport trip!!! I love our one on one time, but I loved this one even more cause it wasn't in Boston.
 
-also good put-on with that japanese restaurant you used to go to during your intern days LOL. you're better at this than me.`,
+I really want to do more trips like this, especially once I'm working a 9-5 Monday to Friday so we have the weekends.
+
+Also good put-on with that Japanese restaurant you used to go to during your intern days lol. Way better than mine.`,
     },
 
     {
@@ -412,37 +504,35 @@ also good put-on with that japanese restaurant you used to go to during your int
       date: "december 18",
       title: "ice skating",
       photos: [],
-      text: `ICE SKATINGG!! i really really had a fun time, and i was surprised i could actually skate without falling that much.
+      text: `ICE SKATING!! I had so much fun, and I was surprised I could actually skate without falling that much.
 
-we're going again once we're back, and this time bring your skates :] our last hangout before the year ends :[`,
+It was our last hangout before the year ended, which is kinda sad. But we're going again when we're back, and this time bring your skates :]`,
       margin: "bring ur skates",
     },
 
-    // ───────────────────────── the end of the year ─────────────────────────
+    // ═════════════════════════ THE END OF THE YEAR ═════════════════════════
     { type: "chapter", title: "us", note: "some other things", unnumbered: true },
 
     {
       type: "letter",
       title: "some other things",
-      text: `some other things.
+      text: `Yes, we had some arguments and complications between us. But I'm really glad we were always able to talk it out. That honestly means a lot to me, cause it's scary to lose someone close to you, and I don't want that to happen with you.
 
-yes, we had arguments and complications. but i'm really glad we were always able to talk it out. that means a lot to me, because it's scary to lose someone close to you and i don't want that to happen with you.
+From my perspective, it was so nice seeing us get so excited about each other in the beginning. Every text, every hangout, everything felt new. Now we're getting really comfortable with each other, and honestly that's kinda scary to me. I feel like when things get comfortable, it's easy to stop trying as hard, and I never want us to get like that.
 
-from my perspective, it was so nice seeing us get excited about each other at the beginning. now we're getting so comfortable with each other, which is kind of scary. sometimes i miss when we were "friends," before we became whatever this is.
+Yes, I do miss us when we were "friends", before we became a situationship. That part where we were just figuring each other out was really fun. But that phase can't last forever, especially the more we get to know each other.
 
-but that getting-to-know-you phase can't last forever. and i think getting comfortable just means you stuck around.`,
+And I think that's okay. I'd rather know you like this than go back to not knowing you at all.`,
     },
 
     {
       type: "letter",
       title: "2026, summed up",
-      text: `2026, summed up.
+      text: `2026, summed up
 
-july 3 we were strangers at yvonne's. by december we were driving to newport and ice skating like it was normal.
-
-somewhere in between, i put you on to edm and you went way too far down the rabbit hole. you put me on to country somehow, and got me reading again with project hail mary. we had north coast. we had a lot of mid put-ons (mine, sorry) and a few good ones (mahaniyom counts). we argued, we talked it out, we kept showing up.
-
-thank you for this year. for real.`,
+[draft — your recap goes here.
+a few short paragraphs
+looking back at the whole year.]`,
       sign: "alastaire",
     },
 
@@ -451,26 +541,13 @@ thank you for this year. for real.`,
       title: "for 2027, a poem",
       text: `for 2027
 
-we met as strangers
-at yvonne's, july 3rd.
-now you've got my glasses
-(same ones, copycat),
-you like how i smell,
-apparently,
-and there's a bear
-with my name.
+[draft — your poem goes here.
+short lines read best,
+about this long.
 
-so here's 2027:
-more trips out of boston,
-weekends that are ours,
-the rink, your skates,
-everyone at edc,
-fewer mid put-ons,
-and when it gets hard,
-we keep talking it out.
-
-whatever this is,
-i'm glad it's you.`,
+leave a blank line
+between stanzas,
+like this.]`,
     },
   ],
 

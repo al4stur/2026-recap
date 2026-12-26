@@ -439,6 +439,30 @@ button { font: inherit; color: inherit; }
 .snaps.n3 .frame { aspect-ratio: 3 / 4; }
 .snaps.n1 .snap.sized, .photo .snap.sized { width: var(--w); }
 
+/* stickers: die-cut look with a white edge and a soft shadow.
+   your own sticker images keep their own edges and just get the shadow */
+.stk {
+  --base: 4.4em;
+  display: block;
+  flex: none;
+  width: calc(var(--base) * var(--s, 1));
+  height: calc(var(--base) * var(--s, 1));
+  transform: rotate(var(--r, 0deg));
+  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1.5px 1.5px rgba(30, 26, 50, 0.3));
+  transition: transform 250ms ease;
+}
+.stk.img { filter: drop-shadow(0 2px 2.5px rgba(30, 26, 50, 0.35)); }
+.stk svg, .stk img { display: block; width: 100%; height: 100%; overflow: visible; object-fit: contain; }
+.stk.head { --base: 5em; float: right; margin: -0.7em -0.8em 0.1em 0.6em; }
+.stk.foot { --base: 4.6em; margin: 0 0 -0.6em -0.3em; }
+.stk.ch { --base: 6em; margin: 0 auto 1em; }
+.stk.corner { --base: 4.6em; position: absolute; right: -1.6em; top: -1.2em; z-index: 2; pointer-events: none; }
+@media (hover: hover) {
+  .stk:not(.corner):hover { transform: rotate(calc(var(--r, 0deg) * -1)) scale(1.08); }
+}
+.foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.6em; margin-top: 0.5em; flex: none; }
+.foot .margin { margin: 0 0 0 auto; }
+
 /* full-page photo */
 .photo .pg { align-items: center; justify-content: center; }
 .photo .date { align-self: flex-start; margin-bottom: 0.6em; }

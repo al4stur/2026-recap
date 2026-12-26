@@ -13,10 +13,14 @@ usage
   python3 shrink-media.py --size 720               # smaller videos (default 1080)
   python3 shrink-media.py --mute                   # drop the audio from videos
 
+transparent images (stickers) are kept see-through, trimmed, and saved to a stickers/ folder.
+
 what it does to each photo
   - shrinks it to 1600px on the long side (plenty for any screen, a fraction of the size)
   - turns it the right way up and saves it as .jpg (.heic too, with pillow-heif)
   - removes metadata like the gps location the phone recorded
+  - puts the day it was taken at the front of the name (2026-07-04_img-1234.jpg),
+    so the files sort by date even with the metadata gone
 
 what it does to each clip
   - scales it so the short side is 1080px (a 4k clip ends up ~10x smaller)
@@ -100,6 +104,64 @@ def ratio_part(size):
     return f', ratio: "{rw}/{rh}"'
 
 
+def taken_date(src):
+    """the day a photo or video was taken, as 2026-07-04, read before the metadata is removed"""
+    if src.suffix.lower() in PHOTO_EXT:
+        try:
+            from PIL import Image
+            try:
+                import pillow_heif
+                pillow_heif.register_heif_opener()
+            except ImportError:
+                pass
+            ex = Image.open(src).getexif()
+            raw = ex.get_ifd(0x8769).get(36867) or ex.get(306)  # date taken, else date modified
+            if raw:
+                return str(raw)[:10].replace(":", "-")
+        except Exception:
+            pass
+        r = run(["ffprobe", "-v", "error", "-show_entries", "format_tags:stream_tags", "-of", "json", str(src)])
+    else:
+        r = run(["ffprobe", "-v", "error", "-show_entries", "format_tags", "-of", "json", str(src)])
+    try:
+        tags = {}
+        data = json.loads(r.stdout or "{}")
+        for block in [data.get("format", {})] + data.get("streams", []):
+            tags.update({k.lower(): v for k, v in (block.get("tags") or {}).items()})
+        for key in ("com.apple.quicktime.creationdate", "datetimeoriginal", "creation_time", "date"):
+            v = tags.get(key)
+            if v and re.match(r"\d{4}[-:]\d{2}[-:]\d{2}", v):
+                return v[:10].replace(":", "-")
+    except ValueError:
+        pass
+    return ""
+
+
+def out_name(src):
+    d = taken_date(src)
+    return f"{d}_{slug(src.stem)}" if d else slug(src.stem)
+
+
+def sticker_image(src):
+    """if this is a transparent image (a sticker), return it trimmed and resized, else None"""
+    try:
+        from PIL import Image
+        im = Image.open(src)
+        if not (im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)):
+            return None
+        im = im.convert("RGBA")
+        alpha = im.getchannel("A")
+        if alpha.getextrema()[0] == 255:
+            return None  # has an alpha channel but nothing is see-through
+        box = alpha.getbbox()
+        if box:
+            im = im.crop(box)
+        im.thumbnail((700, 700))
+        return im
+    except Exception:
+        return None
+
+
 def shrink_photo(src, dest):
     try:
         from PIL import Image, ImageOps
@@ -157,7 +219,16 @@ def main():
 
     for src in files:
         if src.suffix.lower() in PHOTO_EXT:
-            dest = out_dir / f"{slug(src.stem)}.jpg"
+            sticker = sticker_image(src)
+            if sticker is not None:
+                st_dir = out_dir.parent / "stickers"
+                st_dir.mkdir(parents=True, exist_ok=True)
+                dest = st_dir / f"{slug(src.stem)}.png"
+                sticker.save(dest, optimize=True)
+                print(f"sticker {src.name} -> {dest.as_posix()} (kept transparent)")
+                snippets.append(f'sticker: "{dest.as_posix()}"')
+                continue
+            dest = out_dir / f"{out_name(src)}.jpg"
             print(f"shrinking {src.name} ...", flush=True)
             size = shrink_photo(src, dest)
             if not size:
@@ -172,7 +243,7 @@ def main():
             print(f"skipping {src.name}: ffmpeg can't read it")
             continue
 
-        name = slug(src.stem)
+        name = out_name(src)
         dest = out_dir / f"{name}.mp4"
         poster = out_dir / f"{name}-poster.jpg"
         s = args.size

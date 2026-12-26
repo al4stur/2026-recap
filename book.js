@@ -75,8 +75,8 @@
     let rest = String(d.text);
     let first = true;
     for (let guard = 0; rest && guard < 12; guard++) {
-      const head = first ? { ...d, sign: "", margin: "" } : { type: d.type };
-      const last = { kind: page.kind, cont: !first, data: { ...head, text: rest, sign: d.sign, margin: d.margin } };
+      const head = first ? { ...d, sign: "", margin: "", footSticker: false } : { type: d.type };
+      const last = { kind: page.kind, cont: !first, data: { ...head, text: rest, sign: d.sign, margin: d.margin, stickers: stickerList(d), footSticker: true } };
       if (fits(last)) { out.push(last); rest = ""; break; }
       const tokens = byLine ? rest.split(/(\n)/) : rest.split(/(\s+)/);
       let lo = 0, hi = tokens.length;
@@ -97,7 +97,7 @@
       rest = rest.slice(cut).replace(/^\s+/, "");
       first = false;
     }
-    if (rest) out.push({ kind: page.kind, cont: true, data: { type: d.type, text: rest, sign: d.sign, margin: d.margin } });
+    if (rest) out.push({ kind: page.kind, cont: true, data: { type: d.type, text: rest, sign: d.sign, margin: d.margin, stickers: stickerList(d) } });
     return out;
   }
 
@@ -131,6 +131,37 @@
   const isVideo = (s) => /\.(mp4|webm|m4v|mov)(\?|#|$)/i.test(s || "");
   const playBadge = `<span class="play-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span>`;
 
+  // stickers: your own transparent images ("stickers/cat.png"), or a built-in name from stickers.js.
+  // each can be a plain string or { src, spot, size, tilt }:
+  //   spot  "title" (next to the title), "bottom" (bottom-left of the entry), "photo" (on the corner of its first photo)
+  //   size  1 is normal, 1.4 is bigger, 0.8 smaller        tilt  degrees, e.g. -10
+  const STK = window.STICKERS || {};
+  const isImg = (s) => /[./]/.test(s || "");
+  const SPOTS = ["title", "bottom", "photo"];
+  function stickerList(d) {
+    const raw = Array.isArray(d.stickers) ? d.stickers : d.sticker ? [d.sticker] : [];
+    const items = raw.map((s) => (typeof s === "string" ? { src: s } : s || {})).filter((s) => s.src);
+    const taken = new Set(items.filter((s) => SPOTS.includes(s.spot)).map((s) => s.spot));
+    items.forEach((s) => {
+      if (!SPOTS.includes(s.spot)) s.spot = SPOTS.find((p) => !taken.has(p)) || "none";
+      taken.add(s.spot);
+    });
+    return items;
+  }
+  function stk(item, cls) {
+    if (!item || !item.src) return "";
+    const src = String(item.src);
+    const tiltDeg = Number.isFinite(+item.tilt) && item.tilt !== "" && item.tilt != null ? +item.tilt : (hash(src + cls) % 19) - 9;
+    const size = +item.size > 0 ? +item.size : 1;
+    const style = `--r:${tiltDeg}deg;--s:${size}`;
+    if (isImg(src)) {
+      return `<span class="stk img ${cls}" style="${style}" aria-hidden="true"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" draggable="false"></span>`;
+    }
+    return STK[src]
+      ? `<span class="stk ${cls}" style="${style}" aria-hidden="true"><svg viewBox="0 0 64 64" stroke="#2b2a4c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${STK[src]}</svg></span>`
+      : "";
+  }
+
   // "3/4", "9/16" or 0.75 -> width ÷ height
   const parseRatio = (r) => {
     if (typeof r === "number") return r > 0 ? r : 0;
@@ -138,7 +169,7 @@
     return m && +m[2] ? +m[1] / +m[2] : 0;
   };
 
-  function snap(ph, i, ctx) {
+  function snap(ph, i, ctx, extra) {
     const o = typeof ph === "string" ? { src: ph } : ph || {};
     const src = o.video || o.src;
     const vid = Boolean(o.video) || isVideo(src);
@@ -157,6 +188,7 @@
         <span class="frame"${r ? ` style="aspect-ratio:${r.toFixed(4)}"` : ""}>${media}<span class="missing">${src ? "add " + esc(src) : "no file yet"}</span></span>
       </button>
       ${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}
+      ${ctx === "page" ? stk(stickerList(o)[0], "corner") : extra || ""}
     </figure>`;
   }
 
@@ -195,6 +227,7 @@
         </div>`;
       case "chapter":
         return `<div class="pg">
+          ${stk(stickerList(d)[0], "ch")}
           ${d.title && p.chapter ? `<p class="ch-num">chapter ${WORDS[p.chapter - 1] || p.chapter}</p>` : ""}
           <h2>${esc(d.title)}</h2>
           <span class="ch-rule" aria-hidden="true"></span>
@@ -227,15 +260,23 @@
         </div>`;
       default: {
         const photos = (d.photos || []).slice(0, 3);
+        const st = stickerList(d);
+        const at = (spot) => st.find((s) => s.spot === spot);
+        const bottomOk = d.footSticker !== false;
+        const headStk = d.title ? stk(at("title"), "head") : "";
+        const photoItem = photos.length ? at("photo") : null;
+        const bottomItem = at("bottom") || (!photos.length && at("photo")) || null;
+        const footStk = bottomOk ? stk(bottomItem, "foot") : "";
         return `<div class="pg">
           <header>
+            ${headStk}
             ${d.date ? `<p class="date">${esc(d.date)}</p>` : ""}
             ${d.title ? `<h2>${esc(d.title)}</h2>` : ""}
             ${d.place ? `<p class="place">${esc(d.place)}</p>` : ""}
           </header>
-          ${photos.length ? `<div class="snaps n${photos.length}">${photos.map((ph, k) => snap(ph, k, photos.length === 1 ? "single" : "")).join("")}</div>` : ""}
+          ${photos.length ? `<div class="snaps n${photos.length}">${photos.map((ph, k) => snap(ph, k, photos.length === 1 ? "single" : "", k === 0 ? stk(photoItem, "corner") : "")).join("")}</div>` : ""}
           <div class="body">${paras(d.text)}</div>
-          ${d.margin ? `<p class="margin">${esc(d.margin)}</p>` : ""}
+          ${footStk || d.margin ? `<div class="foot">${footStk}${d.margin ? `<p class="margin">${esc(d.margin)}</p>` : ""}</div>` : ""}
           ${folio}
         </div>`;
       }
