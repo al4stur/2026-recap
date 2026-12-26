@@ -64,6 +64,16 @@ Take your time with it :]`,
       caption: "i ♥ us",
     },
 
+    // ═════════════════════════ FAVORITE PHOTOS OF YOU ═════════════════════════
+    { type: "chapter", title: "favorite photos of you", note: "had to start with these :]", unnumbered: true },
+
+    {
+      type: "photo",
+      src: "photos/2026-11_sleepy.jpg",
+      ratio: 1.778,
+      caption: "sleepyhead",
+    },
+
     // ═════════════════════════ SUMMER ═════════════════════════
     { type: "chapter", title: "summer", note: "how it started" },
 
@@ -152,7 +162,7 @@ Honestly I'm still lost on why you invited me, especially back then lol. But I'm
       type: "entry",
       date: "july 12 – 15",
       title: "kajiken mid. empire mid.",
-      photos: [],
+      photos: [{ src: "photos/2026-07-15_seaport-night.mp4", poster: "photos/2026-07-15_seaport-night-poster.jpg", ratio: "9/16", caption: "seaport at night" }],
       text: `Just us texting blah blah blah.
 
 Kajiken mid. Empire mid. Okay that's my fault for the bad put-ons lol. I don't even remember the food honestly, I just remember being on my phone a lot more than usual.`,
@@ -296,6 +306,14 @@ I know you miss it a lot. But there's always gonna be a next time. Maybe EDC Orl
     {
       type: "photo",
       items: [
+        { src: "photos/2026-09_north-coast-crew.jpg", ratio: "3/4", caption: "the crew" },
+        { src: "photos/2026-09-04_north-coast-stage.mp4", poster: "photos/2026-09-04_north-coast-stage-poster.jpg", ratio: 1.339, caption: "north coast!!" },
+      ],
+    },
+
+    {
+      type: "photo",
+      items: [
         { src: "photos/2026-09_north-coast-photobooth.jpg", ratio: "9/16", caption: "coasties at home" },
         { src: "photos/2026-09_north-coast-pizza.jpg", ratio: "3/4", caption: "deep dish in chicago" },
       ],
@@ -333,7 +351,7 @@ Nothing big happened these weeks, but I feel like these are the days that matter
       date: "september 30",
       title: "mahaniyom",
       place: "mahaniyom",
-      photos: [],
+      photos: [{ src: "photos/2026-09-30_mahaniyom.jpg", ratio: "9/16", caption: "mahaniyom!!" }],
       text: `Mahaniyom put on, finally a good one hehe. I'm glad you liked it.
 
 I think that was the day you told me you like the way I smell. I still don't get it, but I'm not gonna lie, I think about it sometimes lol.
@@ -344,23 +362,66 @@ Also I don't think we can go back anytime soon, cause it got Michelin recognized
     { type: "section", title: "october", note: "okay speed run a bit lol" },
 
     {
+      type: "photo",
+      src: "photos/2026-10_korean-dinner.jpg",
+      ratio: "9/16",
+      date: "early october",
+      caption: "grilled fish + a million side dishes",
+    },
+
+    {
       type: "entry",
       date: "october 9",
       title: "san holo",
-      photos: [],
+      photos: [{ src: "photos/2026-10-09_san-holo.jpg", ratio: "9/16", caption: "san holo" }],
       text: `We met Nalani and Jon for the first time, the couple lol. Not sure if you two ever talked again though.
 
 Then you had to leave early for you know what. I was kinda sad when you left, but it's okay :] meow meow`,
     },
 
     {
+      type: "photo",
+      src: "photos/2026-10_memory-shop.jpg",
+      ratio: 1.501,
+      date: "october",
+      caption: "memory shop, newbury st",
+    },
+
+    {
+      type: "entry",
+      date: "october 18",
+      title: "a day out",
+      place: "cafe luna → the charles",
+      photos: [{ src: "photos/2026-10-18_brunch.mp4", poster: "photos/2026-10-18_brunch-poster.jpg", ratio: "9/16", caption: "brunch at cafe luna" }, { src: "photos/2026-10-18_sunny-day.mp4", poster: "photos/2026-10-18_sunny-day-poster.jpg", ratio: "9/16", caption: "head of the charles" }],
+      text: `Our day out, just us. I took you to Cafe Luna for brunch, and then we went over to the Charles River for the Head of the Charles.
+
+It was one of those really nice fall days, the sun was out and everyone was by the water. Honestly it was just nice spending the whole day with you, nothing planned, just walking around together.`,
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-10-18_the-lamp.mp4",
+      poster: "photos/2026-10-18_the-lamp-poster.jpg",
+      ratio: "9/16",
+      caption: "what was happening here lol",
+    },
+
+    {
       type: "entry",
       date: "october 29",
       title: "john summit",
-      photos: [],
+      photos: [{ src: "photos/2026-10-29_john-summit.jpg", ratio: "9/16", caption: "all the time live!!" }, { src: "photos/2026-10-29_john-summit-2.mp4", poster: "photos/2026-10-29_john-summit-2-poster.jpg", ratio: "9/16", caption: "john summit!!" }],
       text: `JOHN SUMMIT hehe. You finally got to hear ALL THE TIME LIVE!!
 
 Still sorry for being dramatic about a stupid shirt. Looking back it really wasn't a big deal. When I think about that night now, I just think about how happy you were.`,
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-10-29_john-summit-1.mp4",
+      poster: "photos/2026-10-29_john-summit-1-poster.jpg",
+      ratio: "9/16",
+      caption: "from up top",
     },
 
     { type: "section", title: "november", note: "ur birthday month!" },
@@ -369,7 +430,7 @@ Still sorry for being dramatic about a stupid shirt. Looking back it really wasn
       type: "entry",
       date: "november",
       title: "sleepovers",
-      photos: [],
+      photos: [{ src: "photos/2026-11_mirror.jpg", ratio: "9/16", caption: "fit check" }],
       text: `Just us hanging out and me sleeping over here and there.
 
 There's not much to say about these nights, but honestly some of my favorite times with you are the ones where we're not doing anything at all. Those are the moments nobody takes pictures of, so I wanted to write them down.`,
@@ -391,7 +452,7 @@ Same food but different memories for both of us. I liked that a lot.`,
       date: "november 15",
       title: "the quarter zip",
       place: "aritzia (for emergencies)",
-      photos: [],
+      photos: [{ src: "photos/2026-11-15_access-granted.jpg", ratio: 1.048, caption: "access granted :]" }],
       text: `I gave you your gifts lol, then got my neck SO marked up that I had to go to Aritzia and buy a quarter zip to cover it.
 
 Hehe I miss the marks.`,
@@ -412,11 +473,19 @@ I know that week you and your ex had some talks too. I'm not gonna make you reli
       type: "entry",
       date: "november 25",
       title: "birthday hangout",
-      photos: [],
+      photos: [{ src: "photos/2026-11-25_bear-and-flowers.jpg", ratio: "3/4", caption: "alastaire the bear" }, { src: "photos/2026-11-25_painting.jpg", ratio: "9/16", caption: "painting our cups" }],
       text: `Your birthday hangout hehe. I gave you Alastaire the bear, rawrrr, and we painted our clay shot cups (I still need to see what mine looks like pleaseee). That hangout was really cute, and you were cute.
 
 Then we did the deed that day... ermmm. Moving on lol.`,
       margin: "take care of the bear",
+    },
+
+    {
+      type: "video",
+      src: "photos/2026-11-25_painting-cups.mp4",
+      poster: "photos/2026-11-25_painting-cups-poster.jpg",
+      ratio: "9/16",
+      caption: "focus mode",
     },
 
     // ═════════════════════════ WINTER ═════════════════════════
